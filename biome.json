@@ -1,0 +1,25 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.4.14/schema.json",
+  "files": { "includes": ["**", "!.beads", "!.dolt"] },
+  "assist": { "actions": { "source": { "organizeImports": { "level": "on" } } } },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true,
+      "complexity": { "noForEach": "off", "noBannedTypes": "off" },
+      "suspicious": {
+        "noExplicitAny": "off",
+        "noRedeclare": "off",
+        "noConfusingVoidType": "off"
+      },
+      "correctness": { "noUnusedVariables": "off" },
+      "style": { "noNonNullAssertion": "off", "useConst": "off" }
+    }
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "advanced-types-explained-ts",
+  "version": "0.1.0",
+  "description": "Advanced TypeScript types explained through Matt Pocock transcripts — with docs, working examples, and tests",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "biome check types/",
+    "lint": "biome lint types/"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.0.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.0.0"
+  }
+}

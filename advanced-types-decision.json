@@ -1,0 +1,1367 @@
+{
+  "$schema": "advanced-types-decision/v2",
+  "metadata": {
+    "version": "2.0.0",
+    "language": "typescript",
+    "project": "advanced-types-explained-ts",
+    "total_items": 20,
+    "description": "AI-readable decision document for recommending TypeScript advanced type patterns based on problem signals. Shows dirty `any` patterns (Don't) and their clean type-safe alternatives (Do). Each topic is available at beginner, intermediate, advanced, and expert levels."
+  },
+  "types": [
+    {
+      "id": "generics_basics",
+      "category": "generics_inference",
+      "intent": "Understand and use basic generics — `<T>` type parameters, constraints with `extends`, and inference from arguments",
+      "dirty_pattern": "Duplicating functions for each type (`getString`, `getNumber`) or using `any` to accept anything — loses type relationship between input and output.",
+      "clean_pattern": "A single generic function `<T>` lets TypeScript infer and preserve the exact type. `<T extends string>` constrains without widening. Generic interfaces capture relationships across methods.",
+      "signals": [
+        "writing the same function for different types",
+        "using `any` to make a function 'flexible'",
+        "return type should match input type exactly"
+      ],
+      "use_when": [
+        "Function behavior is uniform across types — only the type varies",
+        "Need to preserve input type through a transformation",
+        "API or data structure should work with many types"
+      ],
+      "avoid_when": [
+        "Only one type is ever involved — no generic needed",
+        "Input→output mapping is fixed and finite — use overloads"
+      ],
+      "ts_notes": "TypeScript infers `T` from arguments. Only annotate when inference is wrong. Default generics (`<T = string>`) reduce call-site noise for common cases.",
+      "complements": ["union_intersection", "keyof_typeof"],
+      "alternatives": ["function_overloads"],
+      "levels": {
+        "beginner": true,
+        "intermediate": true,
+        "advanced": false,
+        "expert": false
+      },
+      "level_content": {
+        "beginner": "Identity functions, simple `<T>` parameters, `extends` constraints",
+        "intermediate": "Generic interfaces, default type parameters, multiple generics with constraints"
+      },
+      "files": {
+        "beginner": {
+          "example": "types/generics_basics/beginner/example.ts",
+          "test": "types/generics_basics/beginner/example.test.ts",
+          "readme": "types/generics_basics/beginner/README.md"
+        },
+        "intermediate": {
+          "example": "types/generics_basics/intermediate/example.ts",
+          "test": "types/generics_basics/intermediate/example.test.ts",
+          "readme": "types/generics_basics/intermediate/README.md"
+        }
+      }
+    },
+    {
+      "id": "union_intersection",
+      "category": "type_foundations",
+      "intent": "Combine types with union (`|`) and intersection (`&`) — the two fundamental type composition operators",
+      "dirty_pattern": "`any` to accept 'either this or that'. `Object.assign` with `any` to merge objects. Separate variables instead of composing types.",
+      "clean_pattern": "`A | B` for 'one of these'. `A & B` for 'all of these'. Discriminated unions narrow with `switch`. Intersections combine contracts.",
+      "signals": [
+        "variable can be one of several distinct types",
+        "need an object that satisfies multiple interfaces",
+        "optional fields creating impossible states"
+      ],
+      "use_when": [
+        "Values can be one of several shapes (union)",
+        "Composing types from multiple contracts (intersection)",
+        "Building state machine types from combined states"
+      ],
+      "avoid_when": [
+        "A single type covers all cases — no composition needed",
+        "Intersection creates impossible types (contradictory properties)"
+      ],
+      "ts_notes": "Unions distribute over conditional types. Intersections of primitives simplify to `never` when incompatible. `never` is the empty set, `unknown` is the universal set.",
+      "complements": ["type_narrowing", "discriminated_unions"],
+      "alternatives": ["discriminated_unions"],
+      "levels": {
+        "beginner": true,
+        "intermediate": true,
+        "advanced": false,
+        "expert": false
+      },
+      "level_content": {
+        "beginner": "Basic `A | B` unions, `A & B` intersections, narrowing with typeof",
+        "intermediate": "Discriminated unions, intersection for composition, union distribution basics"
+      },
+      "files": {
+        "beginner": {
+          "example": "types/union_intersection/beginner/example.ts",
+          "test": "types/union_intersection/beginner/example.test.ts",
+          "readme": "types/union_intersection/beginner/README.md"
+        },
+        "intermediate": {
+          "example": "types/union_intersection/intermediate/example.ts",
+          "test": "types/union_intersection/intermediate/example.test.ts",
+          "readme": "types/union_intersection/intermediate/README.md"
+        }
+      }
+    },
+    {
+      "id": "literal_types",
+      "category": "type_foundations",
+      "intent": "Use exact string, number, and boolean literal types for maximum type precision and autocomplete",
+      "dirty_pattern": "`string` where only `'GET' | 'POST'` are valid. `number` for fixed constants. Wider types that accept typos silently.",
+      "clean_pattern": "Literal types like `'GET' | 'POST' | 'DELETE'` restrict to exact values. `as const` preserves literals. Template literal types compose string literals.",
+      "signals": [
+        "only specific string values are valid",
+        "autocomplete should show exact options",
+        "typos in string values should be caught"
+      ],
+      "use_when": [
+        "Defining method types, status codes, role names",
+        "Creating autocomplete-friendly option sets",
+        "Restricting function parameters to known values"
+      ],
+      "avoid_when": [
+        "Any string value is acceptable — `string` is correct",
+        "Value set is unknown or unbounded"
+      ],
+      "ts_notes": "Literal types widen when assigned to `let` or passed to functions expecting `string`. `as const` prevents widening. Template literal types compose: `${A}_${B}`.",
+      "complements": ["const_assertions", "union_intersection"],
+      "alternatives": ["const_assertions"],
+      "levels": {
+        "beginner": true,
+        "intermediate": true,
+        "advanced": false,
+        "expert": false
+      },
+      "level_content": {
+        "beginner": "String/number/boolean literals, union of literals, `as const` basics",
+        "intermediate": "Template literal composition, literal widening vs narrowing, satisfies with literals"
+      },
+      "files": {
+        "beginner": {
+          "example": "types/literal_types/beginner/example.ts",
+          "test": "types/literal_types/beginner/example.test.ts",
+          "readme": "types/literal_types/beginner/README.md"
+        },
+        "intermediate": {
+          "example": "types/literal_types/intermediate/example.ts",
+          "test": "types/literal_types/intermediate/example.test.ts",
+          "readme": "types/literal_types/intermediate/README.md"
+        }
+      }
+    },
+    {
+      "id": "type_narrowing",
+      "category": "type_safety",
+      "intent": "Narrow types within control flow — typeof, instanceof, `in` operator, truthiness checks, and user-defined guards",
+      "dirty_pattern": "`as Type` casts with no runtime check. `!` non-null assertions on possibly-null values. `any` to skip narrowing entirely.",
+      "clean_pattern": "`typeof x === 'string'` narrows. `x instanceof Error` narrows. `'prop' in obj` discriminates. User-defined `is` guards encapsulate complex checks.",
+      "signals": [
+        "using `as` to tell TypeScript what type something is",
+        "non-null assertion `!` on class properties",
+        "switch/if checks exist but type doesn't narrow"
+      ],
+      "use_when": [
+        "Validating unknown input from APIs or user input",
+        "Handling nullable/optional values safely",
+        "Different code paths for different types"
+      ],
+      "avoid_when": [
+        "TypeScript already narrows via control flow — no extra guard needed",
+        "Value is already typed correctly"
+      ],
+      "ts_notes": "TypeScript narrows in `if`, `switch`, ternary, and after `&&`/`||`. `in` checks unique properties on discriminated unions. Assignment narrowing works for reassignments.",
+      "complements": ["type_guards", "discriminated_unions"],
+      "alternatives": ["type_guards"],
+      "levels": {
+        "beginner": true,
+        "intermediate": true,
+        "advanced": false,
+        "expert": false
+      },
+      "level_content": {
+        "beginner": "typeof narrowing, truthiness checks, equality narrowing, nullable handling",
+        "intermediate": "`in` operator, instanceof, discriminated union narrowing, custom type predicates"
+      },
+      "files": {
+        "beginner": {
+          "example": "types/type_narrowing/beginner/example.ts",
+          "test": "types/type_narrowing/beginner/example.test.ts",
+          "readme": "types/type_narrowing/beginner/README.md"
+        },
+        "intermediate": {
+          "example": "types/type_narrowing/intermediate/example.ts",
+          "test": "types/type_narrowing/intermediate/example.test.ts",
+          "readme": "types/type_narrowing/intermediate/README.md"
+        }
+      }
+    },
+    {
+      "id": "conditional_types",
+      "category": "type_manipulation",
+      "intent": "Branch at the type level — produce different types depending on a condition using `extends` checks",
+      "dirty_pattern": "Using `any` to extract props or return types: `type DirtyProps = any; function extractProps(thing: any): any` — loses all relationship between input and output",
+      "clean_pattern": "`T extends U ? X : Y` — distributive conditional types like `PropsFrom<T> = T extends (props: infer P) => unknown ? P : never`",
+      "signals": [
+        "need type-level if/else logic",
+        "want to filter union members in or out",
+        "need type-level error messages that show in the IDE",
+        "return type depends on the input type"
+      ],
+      "use_when": [
+        "Extracting inner types from generic wrappers (return type, props)",
+        "Removing specific members from a union type",
+        "Creating type-level error messages with branded `ErrorMessage` types"
+      ],
+      "avoid_when": [
+        "Simple type alias suffices without branching",
+        "Overloads already express the input→output mapping clearly"
+      ],
+      "ts_notes": "Distributes over union types by default. Wrap in `[T] extends [U]` to prevent distribution. Combine with `infer` for type extraction. `never` is the type-level `false`.",
+      "complements": ["infer_keyword", "mapped_types"],
+      "alternatives": ["function_overloads"],
+      "levels": {
+        "beginner": true,
+        "intermediate": true,
+        "advanced": true,
+        "expert": true
+      },
+      "level_content": {
+        "beginner": "Simple `IsString<T>` conditional checks, `extends` boolean branching",
+        "intermediate": "Distributive conditional types, filtering unions, `CheckForBadArgs` patterns",
+        "advanced": "Extracting props/return types with conditional + infer, multi-branch chains",
+        "expert": "Distribution mechanics, `[T] extends [U]` non-distributive, conditional type inference quirks"
+      },
+      "files": {
+        "beginner": {
+          "example": "types/conditional_types/beginner/example.ts",
+          "test": "types/conditional_types/beginner/example.test.ts",
+          "readme": "types/conditional_types/beginner/README.md"
+        },
+        "intermediate": {
+          "example": "types/conditional_types/intermediate/example.ts",
+          "test": "types/conditional_types/intermediate/example.test.ts",
+          "readme": "types/conditional_types/intermediate/README.md"
+        },
+        "advanced": {
+          "example": "types/conditional_types/advanced/example.ts",
+          "test": "types/conditional_types/advanced/example.test.ts",
+          "readme": "types/conditional_types/advanced/README.md"
+        },
+        "expert": {
+          "example": "types/conditional_types/expert/example.ts",
+          "test": "types/conditional_types/expert/example.test.ts",
+          "readme": "types/conditional_types/expert/README.md"
+        }
+      }
+    },
+    {
+      "id": "mapped_types",
+      "category": "type_manipulation",
+      "intent": "Transform object types by iterating over their keys — pick, readonly, optional, remap",
+      "dirty_pattern": "`Record<string, any>` instead of Pick: loses which keys are allowed and what types they hold. Manually retyping every property as `readonly`.",
+      "clean_pattern": "`{ [P in K]: T[P] }` — iterate over keys with modifiers like `readonly`, `?`, `-readonly`, `-?`. Key remapping via `as` clause.",
+      "signals": [
+        "need to transform all properties of an object type",
+        "want Pick, Readonly, Partial, or Required reimplemented",
+        "need strongly typed Object.keys that returns `(keyof T)[]`",
+        "want to change all property value types uniformly"
+      ],
+      "use_when": [
+        "Creating utility types like Pick, Readonly, Partial from scratch",
+        "Converting all property values to a different type (e.g., all strings)",
+        "Implementing typed Object.keys with `(keyof T)[]` return type"
+      ],
+      "avoid_when": [
+        "Only need a single property's type — use indexed access",
+        "Type already has the exact shape needed — no transformation required"
+      ],
+      "ts_notes": "Modifier operators: `+`/`-` before `readonly` and `?` to add or remove. Key remapping via `[K in keyof T as NewKey]: T[K]`. Combine with template literal types for key renaming.",
+      "complements": ["keyof_typeof", "template_literal_types", "conditional_types"],
+      "alternatives": ["utility_types_custom"],
+      "levels": {
+        "beginner": true,
+        "intermediate": true,
+        "advanced": true,
+        "expert": true
+      },
+      "level_content": {
+        "beginner": "Simple `MyPick<T, K>` and `MyReadonly<T>` — iterate keys, apply modifiers",
+        "intermediate": "`MakeAllOptional`, `StringifyAll`, modifier add/remove (`-?`, `-readonly`)",
+        "advanced": "Key remapping with `as`, combining with conditional types for filtered mapped types",
+        "expert": "Homomorphic vs non-homomorphic mapped types, preservation of modifiers, performance"
+      },
+      "files": {
+        "beginner": {
+          "example": "types/mapped_types/beginner/example.ts",
+          "test": "types/mapped_types/beginner/example.test.ts",
+          "readme": "types/mapped_types/beginner/README.md"
+        },
+        "intermediate": {
+          "example": "types/mapped_types/intermediate/example.ts",
+          "test": "types/mapped_types/intermediate/example.test.ts",
+          "readme": "types/mapped_types/intermediate/README.md"
+        },
+        "advanced": {
+          "example": "types/mapped_types/advanced/example.ts",
+          "test": "types/mapped_types/advanced/example.test.ts",
+          "readme": "types/mapped_types/advanced/README.md"
+        },
+        "expert": {
+          "example": "types/mapped_types/expert/example.ts",
+          "test": "types/mapped_types/expert/example.test.ts",
+          "readme": "types/mapped_types/expert/README.md"
+        }
+      }
+    },
+    {
+      "id": "template_literal_types",
+      "category": "type_manipulation",
+      "intent": "Parse, compose, and transform string types using template literal syntax at the type level",
+      "dirty_pattern": "`Record<string, any>` for parsed URL params — no autocomplete, typos compile fine. `as any` to strip API key prefixes.",
+      "clean_pattern": "`` T extends `${infer Head}${D}${infer Tail}` ? [Head, ...Split<Tail, D>] : [T] `` — recursive string parsing. Key remapping via `as RemovePrefix<K & string, P>`.",
+      "signals": [
+        "need to parse or validate string formats at the type level",
+        "want to strip prefixes from object keys",
+        "building type-safe route strings or API paths",
+        "parsing URL query strings into typed objects"
+      ],
+      "use_when": [
+        "Stripping prefixes from all keys in an object type",
+        "Parsing query strings into typed key-value pairs",
+        "Building constrained route/path strings"
+      ],
+      "avoid_when": [
+        "Simple string union suffices — no parsing needed",
+        "Runtime-only string manipulation with no compile-time benefit"
+      ],
+      "ts_notes": "Use `${infer X}${delimiter}${infer Y}` for recursive splitting. Combine with mapped type key remapping (`as`) to transform object keys. `string & {}` trick allows autocomplete with arbitrary string acceptance.",
+      "complements": ["mapped_types", "conditional_types", "infer_keyword"],
+      "alternatives": ["const_assertions"],
+      "levels": {
+        "beginner": true,
+        "intermediate": true,
+        "advanced": true,
+        "expert": true
+      },
+      "level_content": {
+        "beginner": "Basic string concatenation in types, simple `Uppercase`/`Lowercase` built-ins",
+        "intermediate": "Key remapping with template literals, `RemovePrefix`, `RemovePrefixFromKeys`",
+        "advanced": "Recursive string parsing, `ParseSearchParams`, route type construction",
+        "expert": "Template literal inference limits, intrinsic string types, edge cases in `${infer}`"
+      },
+      "files": {
+        "beginner": {
+          "example": "types/template_literal_types/beginner/example.ts",
+          "test": "types/template_literal_types/beginner/example.test.ts",
+          "readme": "types/template_literal_types/beginner/README.md"
+        },
+        "intermediate": {
+          "example": "types/template_literal_types/intermediate/example.ts",
+          "test": "types/template_literal_types/intermediate/example.test.ts",
+          "readme": "types/template_literal_types/intermediate/README.md"
+        },
+        "advanced": {
+          "example": "types/template_literal_types/advanced/example.ts",
+          "test": "types/template_literal_types/advanced/example.test.ts",
+          "readme": "types/template_literal_types/advanced/README.md"
+        },
+        "expert": {
+          "example": "types/template_literal_types/expert/example.ts",
+          "test": "types/template_literal_types/expert/example.test.ts",
+          "readme": "types/template_literal_types/expert/README.md"
+        }
+      }
+    },
+    {
+      "id": "utility_types_custom",
+      "category": "type_foundations",
+      "intent": "Build recursive, autocomplete-friendly utility types beyond TypeScript's built-in Partial, Readonly, Required",
+      "dirty_pattern": "`Partial<T>` for test mocks — only top level optional, nested objects still require ALL fields. Forces `as any` in every test.",
+      "clean_pattern": "`DeepPartial<T>` — recursively applies Partial at every nesting level. `LooseAutocomplete<T>` — autocomplete + arbitrary values. `RequiredWithUndefined<T>` — required but allows `undefined`.",
+      "signals": [
+        "built-in Partial/Readonly/Required only affect the top level",
+        "need autocomplete for known values but also accept arbitrary strings",
+        "want refactoring-safe optional props that force acknowledgment",
+        "need to recursively freeze or unfreeze all properties"
+      ],
+      "use_when": [
+        "Creating test mocks that only specify relevant nested fields",
+        "Theme/config APIs that have known values plus user-defined extensions",
+        "Refactoring: adding a new required field should break every call site"
+      ],
+      "avoid_when": [
+        "Flat object types where built-in Partial/Readonly suffice",
+        "Performance-sensitive hot paths with very deep recursion"
+      ],
+      "ts_notes": "Functions must be preserved as-is (not wrapped in DeepPartial) due to contravariance — use `any` for the function check, not `unknown`. `LooseAutocomplete<T> = T | (string & {})` — the `& {}` prevents TypeScript from collapsing the union.",
+      "complements": ["recursive_types", "mapped_types", "const_assertions"],
+      "alternatives": ["recursive_types"],
+      "levels": {
+        "beginner": true,
+        "intermediate": true,
+        "advanced": true,
+        "expert": true
+      },
+      "level_content": {
+        "beginner": "`DeepPartial<T>` for nested optionals, `Mutable<T>` to remove readonly",
+        "intermediate": "`LooseAutocomplete<T>`, `RequiredWithUndefined<T>`, combining modifiers",
+        "advanced": "Recursive utilities handling Maps, Sets, Arrays, and functions correctly",
+        "expert": "Contravariance in recursive utility types, performance of deep recursion, caching strategies"
+      },
+      "files": {
+        "beginner": {
+          "example": "types/utility_types_custom/beginner/example.ts",
+          "test": "types/utility_types_custom/beginner/example.test.ts",
+          "readme": "types/utility_types_custom/beginner/README.md"
+        },
+        "intermediate": {
+          "example": "types/utility_types_custom/intermediate/example.ts",
+          "test": "types/utility_types_custom/intermediate/example.test.ts",
+          "readme": "types/utility_types_custom/intermediate/README.md"
+        },
+        "advanced": {
+          "example": "types/utility_types_custom/advanced/example.ts",
+          "test": "types/utility_types_custom/advanced/example.test.ts",
+          "readme": "types/utility_types_custom/advanced/README.md"
+        },
+        "expert": {
+          "example": "types/utility_types_custom/expert/example.ts",
+          "test": "types/utility_types_custom/expert/example.test.ts",
+          "readme": "types/utility_types_custom/expert/README.md"
+        }
+      }
+    },
+    {
+      "id": "discriminated_unions",
+      "category": "type_safety",
+      "intent": "Use a common discriminant field to create type-safe state machines, events, and exhaustive pattern matching",
+      "dirty_pattern": "`{ type: string; payload: any }` — every call compiles even nonsensical ones. Optional-everything bag with contradictory data. `as` casts for narrowing.",
+      "clean_pattern": "Union of object literals with a shared `type` (or `status`) discriminant. TypeScript narrows the type in each `switch`/`if` branch. `never` ensures exhaustiveness.",
+      "signals": [
+        "events or actions have different shapes depending on kind",
+        "state machine with idle/loading/success/error phases",
+        "need exhaustive switch checking — missing cases should error",
+        "payload type varies depending on the event type"
+      ],
+      "use_when": [
+        "Defining typed event systems (Redux actions, DOM events, message passing)",
+        "Modeling async state machines (idle → loading → success/error)",
+        "Building exhaustive match handlers where new members break compilation"
+      ],
+      "avoid_when": [
+        "Only one shape exists — no union needed",
+        "Discriminant field isn't a literal type (won't narrow)"
+      ],
+      "ts_notes": "Discriminant must be a literal type (string literal union, not `string`). `Extract<Union, { type: T }>` selects a specific member. `assertNever(value: never)` forces exhaustiveness. Conditional types can extract payload per event type.",
+      "complements": ["type_guards", "conditional_types"],
+      "alternatives": ["type_guards"],
+      "levels": {
+        "beginner": true,
+        "intermediate": true,
+        "advanced": true,
+        "expert": true
+      },
+      "level_content": {
+        "beginner": "Basic discriminated unions with `type` field, `switch` narrowing",
+        "intermediate": "`EventMap` patterns, `ExtractPayload`, `assertNever` for exhaustiveness",
+        "advanced": "Conditional extraction of event payloads, async state machine types",
+        "expert": "Type-level event dispatch, exhaustive matching with mapped types, reducer type safety"
+      },
+      "files": {
+        "beginner": {
+          "example": "types/discriminated_unions/beginner/example.ts",
+          "test": "types/discriminated_unions/beginner/example.test.ts",
+          "readme": "types/discriminated_unions/beginner/README.md"
+        },
+        "intermediate": {
+          "example": "types/discriminated_unions/intermediate/example.ts",
+          "test": "types/discriminated_unions/intermediate/example.test.ts",
+          "readme": "types/discriminated_unions/intermediate/README.md"
+        },
+        "advanced": {
+          "example": "types/discriminated_unions/advanced/example.ts",
+          "test": "types/discriminated_unions/advanced/example.test.ts",
+          "readme": "types/discriminated_unions/advanced/README.md"
+        },
+        "expert": {
+          "example": "types/discriminated_unions/expert/example.ts",
+          "test": "types/discriminated_unions/expert/example.test.ts",
+          "readme": "types/discriminated_unions/expert/README.md"
+        }
+      }
+    },
+    {
+      "id": "type_guards",
+      "category": "type_safety",
+      "intent": "Narrow types safely with `is`, `asserts`, `in`, and `never` — replacing unsafe `as` casts and `!` assertions",
+      "dirty_pattern": "`as { name: string }` casts with no runtime check. Non-null assertion `!` on possibly-null values. `any` parameters with `any` returns.",
+      "clean_pattern": "`val is string` return type for type guards. `asserts val is T` for assertion functions. `in` operator for discriminated union narrowing. `assertNever(x: never)` for exhaustive checks.",
+      "signals": [
+        "using `as` casts to narrow types instead of runtime checks",
+        "non-null assertion `!` on class properties or return values",
+        "switch statements that should cover all cases",
+        "need to validate `unknown` input at runtime AND narrow the type"
+      ],
+      "use_when": [
+        "Parsing/validating untrusted input (JSON, API responses)",
+        "Class methods that narrow `this` properties after initialization",
+        "Exhaustive switch checking on union types"
+      ],
+      "avoid_when": [
+        "TypeScript already narrows via typeof/instanceof built-ins",
+        "Value is already typed correctly — no narrowing needed"
+      ],
+      "ts_notes": "`is` returns boolean; `asserts` throws or narrows. `asserts this is { prop: Type }` works on class methods — replaces `!`. `in` operator narrows discriminated unions by checking unique properties.",
+      "complements": ["discriminated_unions", "branded_types"],
+      "alternatives": ["discriminated_unions"],
+      "levels": {
+        "beginner": true,
+        "intermediate": true,
+        "advanced": true,
+        "expert": true
+      },
+      "level_content": {
+        "beginner": "Basic `is` type predicates, `typeof` guards, simple narrowing",
+        "intermediate": "`asserts` functions, `asserts this is`, class-based guards",
+        "advanced": "Complex multi-property guards, guard composition, assertion function patterns",
+        "expert": "Guard narrowing limitations, assignability rules, interaction with control flow analysis"
+      },
+      "files": {
+        "beginner": {
+          "example": "types/type_guards/beginner/example.ts",
+          "test": "types/type_guards/beginner/example.test.ts",
+          "readme": "types/type_guards/beginner/README.md"
+        },
+        "intermediate": {
+          "example": "types/type_guards/intermediate/example.ts",
+          "test": "types/type_guards/intermediate/example.test.ts",
+          "readme": "types/type_guards/intermediate/README.md"
+        },
+        "advanced": {
+          "example": "types/type_guards/advanced/example.ts",
+          "test": "types/type_guards/advanced/example.test.ts",
+          "readme": "types/type_guards/advanced/README.md"
+        },
+        "expert": {
+          "example": "types/type_guards/expert/example.ts",
+          "test": "types/type_guards/expert/example.test.ts",
+          "readme": "types/type_guards/expert/README.md"
+        }
+      }
+    },
+    {
+      "id": "generics_advanced",
+      "category": "generics_inference",
+      "intent": "Constrain, default, and curry generic type parameters for flexible yet type-safe abstractions",
+      "dirty_pattern": "`any` for generic functions: `function addId(obj: any): any & { id: string }` — return type simplifies to `any`. `Record<string, unknown>` instead of constrained generics.",
+      "clean_pattern": "`<T>` with inference preserves shapes. `<TKey extends keyof TObj>` links key to object. `<T = string>` for defaults. Curried generics lock parameters across calls.",
+      "signals": [
+        "function should preserve the type of its argument in the return",
+        "key parameter must be constrained to actual keys of an object",
+        "common use case has a default type, rare case needs override",
+        "factory function returns another function with locked generics"
+      ],
+      "use_when": [
+        "Preserving input type through transformations (add fields, map values)",
+        "Linking key parameter to object type for safe property access",
+        "Currying generics to control inference scope (factory pattern)"
+      ],
+      "avoid_when": [
+        "Simple identity or wrapper where basic generic suffices",
+        "Input→output mapping is fixed and finite — use overloads"
+      ],
+      "ts_notes": "TypeScript infers `T` from arguments — only annotate when inference is wrong. `TKey extends keyof TObj` ensures key exists and return type is exact. Default generics (`<T = string>`) reduce call-site noise. Curried generics lock earlier params while later ones stay open.",
+      "complements": ["infer_keyword", "keyof_typeof"],
+      "alternatives": ["function_overloads"],
+      "levels": {
+        "beginner": true,
+        "intermediate": true,
+        "advanced": true,
+        "expert": true
+      },
+      "level_content": {
+        "beginner": "`addIdToObject`, basic key-of constraints, simple inference preservation",
+        "intermediate": "`getValue` with constrained keys, generic defaults, curried generics",
+        "advanced": "`getDeepValue` with path types, `ExtractKeysWithPrefix`, factory patterns",
+        "expert": "Inference order, generic parameter depth limits, bivariance and constraint satisfaction"
+      },
+      "files": {
+        "beginner": {
+          "example": "types/generics_advanced/beginner/example.ts",
+          "test": "types/generics_advanced/beginner/example.test.ts",
+          "readme": "types/generics_advanced/beginner/README.md"
+        },
+        "intermediate": {
+          "example": "types/generics_advanced/intermediate/example.ts",
+          "test": "types/generics_advanced/intermediate/example.test.ts",
+          "readme": "types/generics_advanced/intermediate/README.md"
+        },
+        "advanced": {
+          "example": "types/generics_advanced/advanced/example.ts",
+          "test": "types/generics_advanced/advanced/example.test.ts",
+          "readme": "types/generics_advanced/advanced/README.md"
+        },
+        "expert": {
+          "example": "types/generics_advanced/expert/example.ts",
+          "test": "types/generics_advanced/expert/example.test.ts",
+          "readme": "types/generics_advanced/expert/README.md"
+        }
+      }
+    },
+    {
+      "id": "infer_keyword",
+      "category": "generics_inference",
+      "intent": "Extract and transform inner types from wrappers using `infer` in conditional type branches",
+      "dirty_pattern": "Cast function to `any` to get return type. `as ExpectedType` to unwrap promises. `any[]` for function parameters. `as { deep: { nested: string } }` for deep access.",
+      "clean_pattern": "`T extends (...args: any[]) => infer R ? R : T` extracts return type. `T extends Promise<infer V> ? V : T` unwraps promises. `T extends [infer First, ...any[]] ? First : never` for tuples. Recursive template literal `infer` for deep paths.",
+      "signals": [
+        "need to extract return type, parameter types, or promise inner type",
+        "need to unwrap a generic wrapper to get the inner type",
+        "deep object access by dot-separated path string",
+        "want to capture part of a string pattern"
+      ],
+      "use_when": [
+        "Reimplementing ReturnType, Parameters, or Awaited from scratch",
+        "Unwrapping Promise, Array, or custom container types",
+        "Walking deep object paths with template literal + recursive infer"
+      ],
+      "avoid_when": [
+        "Built-in utility types (ReturnType, Parameters) already do the job",
+        "Type is not wrapped — no extraction needed"
+      ],
+      "ts_notes": "`infer` only works inside `extends` clauses of conditional types. Each `infer` captures exactly one type variable. `[T] extends [never]` correctly checks for `never` (bare `T extends never` distributes). Multiple `infer` in one pattern captures different segments.",
+      "complements": ["conditional_types", "template_literal_types", "generics_advanced"],
+      "alternatives": ["conditional_types"],
+      "levels": {
+        "beginner": true,
+        "intermediate": true,
+        "advanced": true,
+        "expert": true
+      },
+      "level_content": {
+        "beginner": "Simple `MyReturnType<T>`, `FirstElement<T>` — single infer in extends clause",
+        "intermediate": "`ExtractPromiseValue`, `GetFunctionParams` — multiple infer positions",
+        "advanced": "`GetFromDeepObject` with recursive infer, template literal path extraction",
+        "expert": "infer constraints, multiple infer in one branch, infer behavior with unions and never"
+      },
+      "files": {
+        "beginner": {
+          "example": "types/infer_keyword/beginner/example.ts",
+          "test": "types/infer_keyword/beginner/example.test.ts",
+          "readme": "types/infer_keyword/beginner/README.md"
+        },
+        "intermediate": {
+          "example": "types/infer_keyword/intermediate/example.ts",
+          "test": "types/infer_keyword/intermediate/example.test.ts",
+          "readme": "types/infer_keyword/intermediate/README.md"
+        },
+        "advanced": {
+          "example": "types/infer_keyword/advanced/example.ts",
+          "test": "types/infer_keyword/advanced/example.test.ts",
+          "readme": "types/infer_keyword/advanced/README.md"
+        },
+        "expert": {
+          "example": "types/infer_keyword/expert/example.ts",
+          "test": "types/infer_keyword/expert/example.test.ts",
+          "readme": "types/infer_keyword/expert/README.md"
+        }
+      }
+    },
+    {
+      "id": "recursive_types",
+      "category": "type_foundations",
+      "intent": "Type-level recursion for deep transformations — DeepPartial, DeepReadonly, DeepRequired, and typed config merging",
+      "dirty_pattern": "`any` or `Record<string, any>` for deeply nested objects — every nested access is unsafe. Writing out every level manually — collapses under its own weight. `JSON.parse` returning `any`.",
+      "clean_pattern": "`DeepPartial<T>` — recursively applies `?` at every depth, preserving functions, arrays, Maps, Sets. `DeepReadonly<T>` — recursively freezes. `PathOf<T, P>` — resolves dot-separated path types. `JsonType` — self-referential type for valid JSON.",
+      "signals": [
+        "object nesting is deep and Partial/Readonly only help at top level",
+        "need a single override to deeply merge into a full config",
+        "want compile-time types for JSON-like data structures",
+        "need to extract the type at a specific dot-separated path"
+      ],
+      "use_when": [
+        "Creating test fixtures or config overrides with minimal boilerplate",
+        "Deep-freezing configuration objects with runtime + compile-time guarantees",
+        "Defining JsonType or similar self-referential recursive types"
+      ],
+      "avoid_when": [
+        "Flat object — built-in Partial/Readonly suffice",
+        "Recursion depth could exceed TypeScript's limit (~50 levels)"
+      ],
+      "ts_notes": "Must handle functions (`T extends (...args: any[]) => any ? T : ...`) to avoid wrapping them. Handle Array, Map, Set separately before the generic `object` fallback. `any` is required in the function check — `unknown` fails for typed functions due to contravariance.",
+      "complements": ["utility_types_custom", "conditional_types", "infer_keyword"],
+      "alternatives": ["utility_types_custom"],
+      "levels": {
+        "beginner": true,
+        "intermediate": true,
+        "advanced": true,
+        "expert": true
+      },
+      "level_content": {
+        "beginner": "Simple `DeepPartial<T>` — recursive conditional on nested objects",
+        "intermediate": "`DeepReadonly<T>`, `DeepRequired<T>` — handling arrays and basic edge cases",
+        "advanced": "`TupleToObject`, `PathOf<T>` with dot-separated paths, `JsonType` self-reference",
+        "expert": "Recursion depth limits, tail-call-like patterns, performance optimization for deep types"
+      },
+      "files": {
+        "beginner": {
+          "example": "types/recursive_types/beginner/example.ts",
+          "test": "types/recursive_types/beginner/example.test.ts",
+          "readme": "types/recursive_types/beginner/README.md"
+        },
+        "intermediate": {
+          "example": "types/recursive_types/intermediate/example.ts",
+          "test": "types/recursive_types/intermediate/example.test.ts",
+          "readme": "types/recursive_types/intermediate/README.md"
+        },
+        "advanced": {
+          "example": "types/recursive_types/advanced/example.ts",
+          "test": "types/recursive_types/advanced/example.test.ts",
+          "readme": "types/recursive_types/advanced/README.md"
+        },
+        "expert": {
+          "example": "types/recursive_types/expert/example.ts",
+          "test": "types/recursive_types/expert/example.test.ts",
+          "readme": "types/recursive_types/expert/README.md"
+        }
+      }
+    },
+    {
+      "id": "branded_types",
+      "category": "type_safety",
+      "intent": "Achieve nominal typing in TypeScript via intersection brands — prevent accidental mixing of structurally identical types",
+      "dirty_pattern": "Type aliases like `type UserId = string` — structurally identical, interchangeable. `as UserId` casts with no validation.",
+      "clean_pattern": "`Brand<T, B> = T & { readonly __brand: B }` creates nominally distinct types. Factory functions validate and create. Type guards narrow at runtime.",
+      "signals": [
+        "different domain IDs (UserId, OrderId) are all `string` and getting mixed up",
+        "currencies (USD, EUR) are both `number` — accidental arithmetic mixing",
+        "need to prevent passing wrong ID type to wrong function"
+      ],
+      "use_when": [
+        "Domain has distinct ID types that must not be interchangeable",
+        "Currency/unit types need compile-time separation",
+        "Validating and creating branded values through factory functions"
+      ],
+      "avoid_when": [
+        "Types are already structurally distinct — no need for branding",
+        "Over-branding simple string keys that are never mixed"
+      ],
+      "ts_notes": "Intersection with a unique `{ readonly __brand: B }` marker makes types nominally incompatible. Factory functions are the only way to create branded values — raw strings won't assign. Type guards (`value is UserId`) enable runtime narrowing. Arithmetic on branded numbers requires casting at the boundary.",
+      "complements": ["type_guards", "discriminated_unions"],
+      "alternatives": ["type_guards"],
+      "levels": {
+        "beginner": true,
+        "intermediate": true,
+        "advanced": true,
+        "expert": true
+      },
+      "level_content": {
+        "beginner": "`Brand<T, B>` type, simple branded IDs (`UserId`, `OrderId`)",
+        "intermediate": "Factory functions with validation, type guards for branded values",
+        "advanced": "Branded currencies (`USD`, `EUR`), branded type composition patterns",
+        "expert": "Nominal vs structural typing, branded type ergonomics, serialization boundaries"
+      },
+      "files": {
+        "beginner": {
+          "example": "types/branded_types/beginner/example.ts",
+          "test": "types/branded_types/beginner/example.test.ts",
+          "readme": "types/branded_types/beginner/README.md"
+        },
+        "intermediate": {
+          "example": "types/branded_types/intermediate/example.ts",
+          "test": "types/branded_types/intermediate/example.test.ts",
+          "readme": "types/branded_types/intermediate/README.md"
+        },
+        "advanced": {
+          "example": "types/branded_types/advanced/example.ts",
+          "test": "types/branded_types/advanced/example.test.ts",
+          "readme": "types/branded_types/advanced/README.md"
+        },
+        "expert": {
+          "example": "types/branded_types/expert/example.ts",
+          "test": "types/branded_types/expert/example.test.ts",
+          "readme": "types/branded_types/expert/README.md"
+        }
+      }
+    },
+    {
+      "id": "const_assertions",
+      "category": "type_foundations",
+      "intent": "Preserve literal types from runtime values using `as const`, derive union types from arrays and objects — single source of truth",
+      "dirty_pattern": "`string[]` for fixed lists — loses literal types. Manually duplicating union types alongside arrays (DRY violation). `as string` widening that discards literals.",
+      "clean_pattern": "`as const` makes TypeScript infer narrowest types — literals, readonly tuples, deeply readonly objects. Derive types via `(typeof arr)[number]`. `as const satisfies T` adds validation. `<const T>` generic (TS 5.0+) preserves literals at call sites.",
+      "signals": [
+        "array of constants should produce a union type automatically",
+        "route/config object should be both validated AND preserve literal types",
+        "type and value are duplicated and can drift apart"
+      ],
+      "use_when": [
+        "Defining role/permission lists that feed union types",
+        "Creating validated route configs with literal path preservation",
+        "Deriving types from `as const` objects via `keyof typeof` and indexed access"
+      ],
+      "avoid_when": [
+        "Values should be mutable — `as const` makes everything readonly",
+        "Type is intentionally broad (e.g., `string[]` is desired)"
+      ],
+      "ts_notes": "`as const` makes arrays `readonly` tuples and objects deeply readonly. `(typeof arr)[number]` extracts a union from a const array. `as const satisfies T` validates shape AND preserves literals (TS 4.9+). `<const T>` in generics avoids needing `as const` at call sites (TS 5.0+).",
+      "complements": ["satisfies_operator", "keyof_typeof", "variadic_tuples"],
+      "alternatives": ["satisfies_operator"],
+      "levels": {
+        "beginner": true,
+        "intermediate": true,
+        "advanced": true,
+        "expert": true
+      },
+      "level_content": {
+        "beginner": "`as const` basics, deriving unions from const arrays with `[number]`",
+        "intermediate": "`as const satisfies T`, derived types from const objects, `typeof import`",
+        "advanced": "`<const T>` generic parameters, const type parameter inference, complex derived types",
+        "expert": "Const assertion interaction with generics, widening behavior, readonly immutability guarantees"
+      },
+      "files": {
+        "beginner": {
+          "example": "types/const_assertions/beginner/example.ts",
+          "test": "types/const_assertions/beginner/example.test.ts",
+          "readme": "types/const_assertions/beginner/README.md"
+        },
+        "intermediate": {
+          "example": "types/const_assertions/intermediate/example.ts",
+          "test": "types/const_assertions/intermediate/example.test.ts",
+          "readme": "types/const_assertions/intermediate/README.md"
+        },
+        "advanced": {
+          "example": "types/const_assertions/advanced/example.ts",
+          "test": "types/const_assertions/advanced/example.test.ts",
+          "readme": "types/const_assertions/advanced/README.md"
+        },
+        "expert": {
+          "example": "types/const_assertions/expert/example.ts",
+          "test": "types/const_assertions/expert/example.test.ts",
+          "readme": "types/const_assertions/expert/README.md"
+        }
+      }
+    },
+    {
+      "id": "satisfies_operator",
+      "category": "type_safety",
+      "intent": "Validate an expression against a broader type without widening — get both type checking AND literal preservation",
+      "dirty_pattern": "Type annotation `: Record<string, RouteConfig>` widens everything — `method` becomes the full union, not the literal. `as const` alone with no validation — typos pass silently. `any` to silence errors.",
+      "clean_pattern": "`expr satisfies Type` checks conformance but preserves the exact inferred type where the target allows. `as const satisfies Type` adds full literal preservation on top.",
+      "signals": [
+        "type annotation widens literal types you need to preserve",
+        "`as const` preserves literals but doesn't catch structural errors",
+        "need both validation AND literal preservation"
+      ],
+      "use_when": [
+        "Config objects that must match a shape but keep literal property values",
+        "Route/event definitions validated against a broader type with exact keys preserved",
+        "Enforcing specific keys (no extra, no missing) with `satisfies Record<KeyUnion, T>`"
+      ],
+      "avoid_when": [
+        "Type annotation works fine — widening is acceptable",
+        "No broader type to validate against"
+      ],
+      "ts_notes": "`satisfies` checks but does NOT replace the inferred type. Literal types are preserved where the target type accepts them. Combine with `as const` for full readonly literal preservation. `satisfies Record<KeyUnion, T>` catches both missing and extra keys.",
+      "complements": ["const_assertions", "keyof_typeof"],
+      "alternatives": ["const_assertions"],
+      "levels": {
+        "beginner": true,
+        "intermediate": true,
+        "advanced": true,
+        "expert": true
+      },
+      "level_content": {
+        "beginner": "`satisfies` vs `: Type` annotation, basic validated config objects",
+        "intermediate": "`as const satisfies T`, validated event maps, key enforcement with `Record`",
+        "advanced": "Complex config patterns, satisfies with generics, inferred type extraction",
+        "expert": "Satisfies interaction with type widening, best practices for type validation layers"
+      },
+      "files": {
+        "beginner": {
+          "example": "types/satisfies_operator/beginner/example.ts",
+          "test": "types/satisfies_operator/beginner/example.test.ts",
+          "readme": "types/satisfies_operator/beginner/README.md"
+        },
+        "intermediate": {
+          "example": "types/satisfies_operator/intermediate/example.ts",
+          "test": "types/satisfies_operator/intermediate/example.test.ts",
+          "readme": "types/satisfies_operator/intermediate/README.md"
+        },
+        "advanced": {
+          "example": "types/satisfies_operator/advanced/example.ts",
+          "test": "types/satisfies_operator/advanced/example.test.ts",
+          "readme": "types/satisfies_operator/advanced/README.md"
+        },
+        "expert": {
+          "example": "types/satisfies_operator/expert/example.ts",
+          "test": "types/satisfies_operator/expert/example.test.ts",
+          "readme": "types/satisfies_operator/expert/README.md"
+        }
+      }
+    },
+    {
+      "id": "keyof_typeof",
+      "category": "type_manipulation",
+      "intent": "Derive key unions, value types, and indexed access types from runtime values — single source of truth",
+      "dirty_pattern": "Hardcoded string literal unions like `\"name\" | \"age\" | \"email\"` that drift from the actual interface. Duplicating type alongside value. `Object.keys()` returning `string[]`.",
+      "clean_pattern": "`keyof User` derives key union from interface. `typeof config` derives type from value. `User[\"name\"]` for indexed access. `(typeof roles)[number]` for tuple-to-union. `typedKeys<T>` wraps Object.keys with proper return type.",
+      "signals": [
+        "key union written manually and can drift from the interface",
+        "type is duplicated alongside the value it describes",
+        "Object.keys returns `string[]` instead of `(keyof T)[]`",
+        "need to derive a type from a runtime constant"
+      ],
+      "use_when": [
+        "Deriving key unions, value types, or nested types from interfaces or values",
+        "Typed Object.keys and Object.entries helpers",
+        "Deriving action/event types from a constants object"
+      ],
+      "avoid_when": [
+        "Type is already known and stable — no derivation needed",
+        "Value doesn't exist yet (only the type matters)"
+      ],
+      "ts_notes": "`keyof` works on types; `typeof` extracts a type from a value. Combine: `keyof typeof obj` gets keys of a value's type. `T[K]` is indexed access — always stays in sync. `(typeof tuple)[number]` extracts union from const arrays. `typedKeys` and `typedEntries` wrap runtime functions with proper types.",
+      "complements": ["const_assertions", "mapped_types"],
+      "alternatives": ["mapped_types"],
+      "levels": {
+        "beginner": true,
+        "intermediate": true,
+        "advanced": true,
+        "expert": true
+      },
+      "level_content": {
+        "beginner": "`keyof` basics, `typeof` on values, simple indexed access `T[\"key\"]`",
+        "intermediate": "`typedKeys<T>`, `typedEntries<T>`, `(typeof arr)[number]` tuple-to-union",
+        "advanced": "Deep indexed access, nested keyof chains, combining with generics",
+        "expert": "Keyof behavior with index signatures, symbol keys, mapped type interaction"
+      },
+      "files": {
+        "beginner": {
+          "example": "types/keyof_typeof/beginner/example.ts",
+          "test": "types/keyof_typeof/beginner/example.test.ts",
+          "readme": "types/keyof_typeof/beginner/README.md"
+        },
+        "intermediate": {
+          "example": "types/keyof_typeof/intermediate/example.ts",
+          "test": "types/keyof_typeof/intermediate/example.test.ts",
+          "readme": "types/keyof_typeof/intermediate/README.md"
+        },
+        "advanced": {
+          "example": "types/keyof_typeof/advanced/example.ts",
+          "test": "types/keyof_typeof/advanced/example.test.ts",
+          "readme": "types/keyof_typeof/advanced/README.md"
+        },
+        "expert": {
+          "example": "types/keyof_typeof/expert/example.ts",
+          "test": "types/keyof_typeof/expert/example.test.ts",
+          "readme": "types/keyof_typeof/expert/README.md"
+        }
+      }
+    },
+    {
+      "id": "function_overloads",
+      "category": "generics_inference",
+      "intent": "Map specific input types to specific output types with multiple signatures — when generics are too loose",
+      "dirty_pattern": "`any` return type when output depends on input. Union params `string | number` that lose input→output relationship. `as` assertions at every call site.",
+      "clean_pattern": "Multiple overload signatures map specific inputs to specific outputs. Implementation signature is broader and never seen by callers. Overloads win for fixed input→output sets; generics win for uniform relationships.",
+      "signals": [
+        "function returns different types depending on input type",
+        "generic return type is too broad (union of all possibilities)",
+        "callers resort to `as` casts to get the right return type",
+        "fixed set of input→output mappings"
+      ],
+      "use_when": [
+        "Processing functions where `string` input → `number`, `number` input → `boolean`",
+        "Compose/utility functions with 1-3 argument count variations",
+        "API convenience functions (createShape) with per-kind parameter types"
+      ],
+      "avoid_when": [
+        "Simple uniform relationship (T → T) — use generics",
+        "Overloads would number more than 5-6 — use a config object or builder"
+      ],
+      "ts_notes": "Implementation signature must be compatible with ALL overload signatures. Callers only see the overloads, not the implementation. Order overloads from most specific to least specific. `compose` with overloads is the classic example — chain 1-3 functions with precise intermediate types.",
+      "complements": ["generics_advanced", "conditional_types"],
+      "alternatives": ["generics_advanced", "conditional_types"],
+      "levels": {
+        "beginner": true,
+        "intermediate": true,
+        "advanced": true,
+        "expert": true
+      },
+      "level_content": {
+        "beginner": "Basic overload syntax, 2-signature overloads for input→output mapping",
+        "intermediate": "`compose` overloads, overloads vs generics comparison",
+        "advanced": "Complex overload chains, `process` with 3+ signatures, overload resolution",
+        "expert": "Overload resolution priority, interaction with generics, declaration merging with overloads"
+      },
+      "files": {
+        "beginner": {
+          "example": "types/function_overloads/beginner/example.ts",
+          "test": "types/function_overloads/beginner/example.test.ts",
+          "readme": "types/function_overloads/beginner/README.md"
+        },
+        "intermediate": {
+          "example": "types/function_overloads/intermediate/example.ts",
+          "test": "types/function_overloads/intermediate/example.test.ts",
+          "readme": "types/function_overloads/intermediate/README.md"
+        },
+        "advanced": {
+          "example": "types/function_overloads/advanced/example.ts",
+          "test": "types/function_overloads/advanced/example.test.ts",
+          "readme": "types/function_overloads/advanced/README.md"
+        },
+        "expert": {
+          "example": "types/function_overloads/expert/example.ts",
+          "test": "types/function_overloads/expert/example.test.ts",
+          "readme": "types/function_overloads/expert/README.md"
+        }
+      }
+    },
+    {
+      "id": "variadic_tuples",
+      "category": "type_foundations",
+      "intent": "Type-level operations on fixed-length tuples — extract elements, concatenate, drop, and convert to objects",
+      "dirty_pattern": "`any[]` for fixed-size arrays — loses positional type info. Index assertions lying to the compiler. `number[]` length instead of literal tuple length.",
+      "clean_pattern": "`T extends readonly [infer F, ...any[]] ? F : never` for first element. `[...A, ...B]` for concatenation. `T['length']` for literal length. `TupleToObject<T>` converts tuple values to mapped object.",
+      "signals": [
+        "need to extract or remove elements from tuple ends",
+        "concatenating two tuple types at the type level",
+        "need exact literal length of a tuple, not `number`",
+        "converting tuple members into an object keyed by those members"
+      ],
+      "use_when": [
+        "Extracting first/last element types from tuples",
+        "Type-level tuple concatenation with spread syntax",
+        "Building mapped objects from tuple string literals"
+      ],
+      "avoid_when": [
+        "Regular arrays with uniform element types — no tuple operations needed",
+        "Runtime-only array manipulation with no type-level benefit"
+      ],
+      "ts_notes": "Tuple spread `[...A, ...B]` works at the type level. `T['length']` returns a literal number on tuples vs `number` on arrays. Use `unknown` (not `any`) for discarded elements in DropFirst/DropLast. `readonly` constraint preserves literal types through functions.",
+      "complements": ["infer_keyword", "const_assertions"],
+      "alternatives": ["infer_keyword"],
+      "levels": {
+        "beginner": true,
+        "intermediate": true,
+        "advanced": true,
+        "expert": true
+      },
+      "level_content": {
+        "beginner": "`TupleLength<T>`, `First<T>`, `Last<T>` — basic tuple operations",
+        "intermediate": "`DropFirst`, `DropLast`, `Concat<T, U>` — tuple manipulation",
+        "advanced": "`TupleToObject<T>` — converting tuples to mapped types",
+        "expert": "Recursive tuple operations, variadic type inference, spread behavior at the type level"
+      },
+      "files": {
+        "beginner": {
+          "example": "types/variadic_tuples/beginner/example.ts",
+          "test": "types/variadic_tuples/beginner/example.test.ts",
+          "readme": "types/variadic_tuples/beginner/README.md"
+        },
+        "intermediate": {
+          "example": "types/variadic_tuples/intermediate/example.ts",
+          "test": "types/variadic_tuples/intermediate/example.test.ts",
+          "readme": "types/variadic_tuples/intermediate/README.md"
+        },
+        "advanced": {
+          "example": "types/variadic_tuples/advanced/example.ts",
+          "test": "types/variadic_tuples/advanced/example.test.ts",
+          "readme": "types/variadic_tuples/advanced/README.md"
+        },
+        "expert": {
+          "example": "types/variadic_tuples/expert/example.ts",
+          "test": "types/variadic_tuples/expert/example.test.ts",
+          "readme": "types/variadic_tuples/expert/README.md"
+        }
+      }
+    },
+    {
+      "id": "declaration_merging",
+      "category": "type_foundations",
+      "intent": "Extend interfaces across files, augment third-party module types, and derive types from constants — bridging module boundaries",
+      "dirty_pattern": "Passing types everywhere as function arguments. `any` for global configuration. Each reducer defining its own string literal union with no cross-reducer safety.",
+      "clean_pattern": "Interface merging — multiple `interface Foo {}` declarations automatically combine. `GlobalReducerEvent` pattern — empty interface extended by each module. `declare module` for third-party augmentation. `typeof` on `as const` objects for derived types.",
+      "signals": [
+        "types need to be extended from multiple files/modules",
+        "third-party library types are incomplete or missing",
+        "global configuration needs type-safe access",
+        "event types should be aggregated across reducer modules"
+      ],
+      "use_when": [
+        "Aggregating event/action types across independent modules",
+        "Augmenting Express/Request or third-party types with custom fields",
+        "Deriving union types from a single constants object"
+      ],
+      "avoid_when": [
+        "All types are in one file — no merging needed",
+        "Prefer composition over merging for clarity"
+      ],
+      "ts_notes": "Interfaces with the same name in the same scope are automatically merged. `declare module 'lib'` augments existing module types. `typeof import('./module')` derives types from a module's exports. Empty interfaces are the extension point pattern — each module adds its members.",
+      "complements": ["const_assertions", "keyof_typeof"],
+      "alternatives": ["keyof_typeof"],
+      "levels": {
+        "beginner": true,
+        "intermediate": true,
+        "advanced": true,
+        "expert": true
+      },
+      "level_content": {
+        "beginner": "Basic interface merging, `declare global` for module augmentation",
+        "intermediate": "`GlobalReducerEvent` pattern, `declare module` for third-party types",
+        "advanced": "`typeof import` for derived types, complex augmentation patterns",
+        "expert": "Merging rules, conflict resolution, ambient declaration behavior"
+      },
+      "files": {
+        "beginner": {
+          "example": "types/declaration_merging/beginner/example.ts",
+          "test": "types/declaration_merging/beginner/example.test.ts",
+          "readme": "types/declaration_merging/beginner/README.md"
+        },
+        "intermediate": {
+          "example": "types/declaration_merging/intermediate/example.ts",
+          "test": "types/declaration_merging/intermediate/example.test.ts",
+          "readme": "types/declaration_merging/intermediate/README.md"
+        },
+        "advanced": {
+          "example": "types/declaration_merging/advanced/example.ts",
+          "test": "types/declaration_merging/advanced/example.test.ts",
+          "readme": "types/declaration_merging/advanced/README.md"
+        },
+        "expert": {
+          "example": "types/declaration_merging/expert/example.ts",
+          "test": "types/declaration_merging/expert/example.test.ts",
+          "readme": "types/declaration_merging/expert/README.md"
+        }
+      }
+    }
+  ],
+  "decision_trees": [
+    {
+      "problem_category": "type_manipulation",
+      "trigger_signals": [
+        "need to transform, extract, or restructure types",
+        "want to derive new types from existing ones",
+        "string operations needed at the type level",
+        "need to pick, omit, or remap object properties"
+      ],
+      "paths": [
+        {
+          "condition": "Need type-level branching — different types depending on a condition",
+          "recommend": ["conditional_types"]
+        },
+        {
+          "condition": "Need to iterate over an object's keys and transform values or modifiers",
+          "recommend": ["mapped_types"]
+        },
+        {
+          "condition": "Need to parse, compose, or transform string types at the type level",
+          "recommend": ["template_literal_types"]
+        },
+        {
+          "condition": "Need to derive key unions, value types, or indexed access types from runtime values",
+          "recommend": ["keyof_typeof"]
+        }
+      ]
+    },
+    {
+      "problem_category": "type_safety",
+      "trigger_signals": [
+        "need runtime safety with compile-time guarantees",
+        "values have distinct shapes that need narrowing",
+        "accidental mixing of structurally identical but semantically different values",
+        "want validation without losing literal type information"
+      ],
+      "paths": [
+        {
+          "condition": "Multiple object shapes sharing a common discriminant field",
+          "recommend": ["discriminated_unions"]
+        },
+        {
+          "condition": "Need runtime checks that narrow types for subsequent code",
+          "recommend": ["type_guards"]
+        },
+        {
+          "condition": "Structurally identical primitives (IDs, currencies) must not be interchangeable",
+          "recommend": ["branded_types"]
+        },
+        {
+          "condition": "Validate an expression against a broader type without widening the inferred type",
+          "recommend": ["satisfies_operator"]
+        }
+      ]
+    },
+    {
+      "problem_category": "generics_inference",
+      "trigger_signals": [
+        "need flexible, reusable type abstractions",
+        "function behavior depends on input type",
+        "want TypeScript to infer types instead of annotating manually",
+        "multiple function signatures map specific inputs to specific outputs"
+      ],
+      "paths": [
+        {
+          "condition": "Basic generic parameters, constraints, or type parameter usage",
+          "recommend": ["generics_basics"]
+        },
+        {
+          "condition": "Need to constrain, default, or curry generic type parameters",
+          "recommend": ["generics_advanced"]
+        },
+        {
+          "condition": "Need to extract inner types from wrappers (return type, promise value, function params)",
+          "recommend": ["infer_keyword"]
+        },
+        {
+          "condition": "Fixed set of input→output mappings where generics would be too loose",
+          "recommend": ["function_overloads"]
+        }
+      ]
+    },
+    {
+      "problem_category": "type_foundations",
+      "trigger_signals": [
+        "building blocks for complex type systems",
+        "deep transformations that must recurse through nested structures",
+        "preserving literal types from runtime values",
+        "extending or augmenting existing type declarations"
+      ],
+      "paths": [
+        {
+          "condition": "Combining multiple types into one (AND) or accepting alternatives (OR)",
+          "recommend": ["union_intersection"]
+        },
+        {
+          "condition": "Exact string/number/boolean values needed for type precision",
+          "recommend": ["literal_types"]
+        },
+        {
+          "condition": "Type transformation must recurse through arbitrarily nested objects/arrays",
+          "recommend": ["recursive_types"]
+        },
+        {
+          "condition": "Need to preserve literal string/number/boolean types from runtime values",
+          "recommend": ["const_assertions"]
+        },
+        {
+          "condition": "Operations on fixed-length tuple types (extract first, concatenate, drop)",
+          "recommend": ["variadic_tuples"]
+        },
+        {
+          "condition": "Need custom recursive utilities like DeepPartial, LooseAutocomplete, or DeepReadonly",
+          "recommend": ["utility_types_custom"]
+        },
+        {
+          "condition": "Need to extend interfaces across files or augment third-party module types",
+          "recommend": ["declaration_merging"]
+        }
+      ]
+    },
+    {
+      "problem_category": "narrowing_control_flow",
+      "trigger_signals": [
+        "need to narrow types within control flow",
+        "unsafe casts where runtime checks would be better",
+        "handling nullable values safely"
+      ],
+      "paths": [
+        {
+          "condition": "Basic narrowing with typeof, truthiness, equality checks",
+          "recommend": ["type_narrowing"]
+        },
+        {
+          "condition": "Custom narrowing with is predicates or asserts functions",
+          "recommend": ["type_guards"]
+        }
+      ]
+    }
+  ],
+  "combinations": [
+    {
+      "name": "conditional_types + infer_keyword",
+      "description": "Conditional types provide the branching, `infer` extracts the inner type in the true branch — the foundation for ReturnType, Parameters, Promise unwrapping",
+      "use_when": "Need to extract a type from a wrapper (function, Promise, container)"
+    },
+    {
+      "name": "branded_types + type_guards",
+      "description": "Branded types create nominally distinct types, type guards provide runtime validation that narrows to the branded type",
+      "use_when": "Domain IDs that must be validated before use (UserId, Email)"
+    },
+    {
+      "name": "discriminated_unions + type_guards",
+      "description": "Discriminated unions define the shape variants, type guards and `never` ensure exhaustive handling of every variant",
+      "use_when": "State machines, event systems, or API responses with multiple shapes"
+    },
+    {
+      "name": "const_assertions + satisfies_operator",
+      "description": "`as const satisfies T` validates against a broader type while preserving all literal types — best of both worlds",
+      "use_when": "Route configs, feature flags, or event maps that need validation AND literal preservation"
+    },
+    {
+      "name": "mapped_types + template_literal_types",
+      "description": "Key remapping via `as` uses template literals to transform keys (strip prefixes, add suffixes) while mapped types preserve values",
+      "use_when": "API responses with prefixed keys that need transformation to clean object types"
+    },
+    {
+      "name": "recursive_types + conditional_types",
+      "description": "Recursive conditional types walk nested structures (DeepPartial, PathOf) — the conditional terminates recursion at leaf types",
+      "use_when": "Deep type transformations that must handle objects, arrays, Maps, Sets, and primitives"
+    },
+    {
+      "name": "const_assertions + keyof_typeof",
+      "description": "`as const` creates the narrowest types, `keyof typeof` and indexed access derive unions and types from them — single source of truth",
+      "use_when": "Defining constants once and deriving all related types automatically"
+    },
+    {
+      "name": "generics_advanced + infer_keyword",
+      "description": "Generic constraints (`extends keyof`) link parameters, `infer` extracts intermediate types — curried generics lock extracted types across function boundaries",
+      "use_when": "Factory functions that return typed functions with locked generic slots"
+    },
+    {
+      "name": "union_intersection + type_narrowing",
+      "description": "Unions define alternatives, narrowing eliminates impossible branches at runtime — the foundation for type-safe branching",
+      "use_when": "Handling multiple possible types with safe runtime dispatch"
+    },
+    {
+      "name": "literal_types + const_assertions",
+      "description": "Literal types define exact values, `as const` preserves them from runtime expressions — literal precision from runtime to type level",
+      "use_when": "Creating precise type-safe constants and deriving unions from them"
+    }
+  ],
+  "anti_patterns": [
+    {
+      "name": "Using `any` instead of generics",
+      "problem": "`any` erases type information, disabling autocomplete, refactoring support, and compile-time safety. `any & { id: string }` simplifies to `any`.",
+      "solution": "Use `<T>` generics to preserve the relationship between input and output types. TypeScript infers `T` from arguments.",
+      "see_also": ["generics_basics", "generics_advanced", "conditional_types"]
+    },
+    {
+      "name": "Type assertions (`as`) instead of type guards",
+      "problem": "`as ExpectedType` tells TypeScript to trust you without verification. If the value doesn't match, you get runtime errors with no compile-time warning.",
+      "solution": "Use user-defined type guards (`val is T`), assertion functions (`asserts val is T`), or runtime validation with narrowing.",
+      "see_also": ["type_narrowing", "type_guards", "branded_types"]
+    },
+    {
+      "name": "Ignoring `never` in switch exhaustive checks",
+      "problem": "Adding a new union member but not handling it in every switch statement. Without `assertNever`, the missing case compiles silently.",
+      "solution": "Add `default: assertNever(x)` to every switch on a union. If a new member is added, every switch fails to compile until handled.",
+      "see_also": ["discriminated_unions", "type_guards"]
+    },
+    {
+      "name": "Type annotation instead of `satisfies`",
+      "problem": "Annotating `const x: Record<string, T>` widens all literal types to their broader forms — `method: \"GET\"` becomes `method: string`.",
+      "solution": "Use `satisfies Record<string, T>` to validate shape while preserving literal types. Add `as const` for full readonly literal preservation.",
+      "see_also": ["satisfies_operator", "const_assertions"]
+    },
+    {
+      "name": "Duplicating types alongside values",
+      "problem": "Maintaining a union type AND a runtime array with the same values — they drift apart and TypeScript can't catch the divergence.",
+      "solution": "Use `as const` on the value and derive the type with `typeof` + indexed access. Single source of truth eliminates drift.",
+      "see_also": ["const_assertions", "keyof_typeof", "literal_types"]
+    },
+    {
+      "name": "Using `string` where literal types would catch typos",
+      "problem": "Declaring parameters as `string` when only specific values are valid — typos and invalid values pass type checking silently.",
+      "solution": "Use literal union types (`'GET' | 'POST' | 'DELETE'`) for exact value constraints. Derive from `as const` arrays to stay DRY.",
+      "see_also": ["literal_types", "union_intersection", "const_assertions"]
+    }
+  ]
+}
