@@ -2,6 +2,7 @@
   "database": "dolt",
   "backend": "dolt",
   "dolt_mode": "server",
+  "dolt_server_port": 3308,
   "dolt_database": "advanced_types_explained_ts",
   "project_id": "cec6f6b9-d1e2-4af3-b6b7-091ae66b8a89"
 }
