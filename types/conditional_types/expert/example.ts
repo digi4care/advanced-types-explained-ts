@@ -61,17 +61,16 @@ export type IsNeverFixed<T> = [T] extends [never] ? true : false;
  */
 export type IsExact<T, U> = [T] extends [U] ? ([U] extends [T] ? true : false) : false;
 
-// ─── Don't: Using `as` key remapping when you need modifier preservation ──────
+// ─── Don't: Unnecessary `as` key remapping adds noise ───────────────
 //
-// BAD: Key remapping with `as` breaks the homomorphic link.
-// TypeScript recognizes `{ [K in keyof T]: T[K] }` as "homomorphic" — it copies
-// `readonly`, optional (`?`), and even `unique symbol` modifiers from T.
-// But `{ [K in keyof T as K]: T[K] }` is NOT recognized as homomorphic.
+// BAD: Writing `{ [K in keyof T as K]: T[K] }` is a no-op — the `as K`
+// remapping produces identical keys but can confuse readers into thinking
+// something meaningful is happening. It's visual noise with no benefit.
 //
-// WHY: The compiler's homomorphic detection is syntactic, not semantic. It looks
-// for the pattern `[K in keyof T]` and nothing else. Adding `as K` — even though
-// it's an identity mapping — breaks the pattern match the compiler uses.
-// The result: readonly and optional modifiers are stripped silently.
+// Worse: some `as` remappings GENUINELY break homomorphic detection.
+// Wrapping K in a template literal like `as \`\${K & string}\`` breaks the
+// homomorphic link — TypeScript can no longer match the pattern and stops
+// preserving readonly/optional modifiers:
 //
 //   interface Source {
 //     readonly id: string;
@@ -82,13 +81,14 @@ export type IsExact<T, U> = [T] extends [U] ? ([U] extends [T] ? true : false) :
 //   type CopyKeep<T> = { [K in keyof T]: T[K] };
 //   type Preserved = CopyKeep<Source>; // { readonly id: string; name?: string }
 //
-//   // Broken homomorphic (strips modifiers):
-//   type CopyStrip<T> = { [K in keyof T as K]: T[K] };
+//   // Broken homomorphic (template literal breaks the link):
+//   type CopyStrip<T> = { [K in keyof T as `${K & string}`: T[K] };
 //   type Stripped = CopyStrip<Source>; // { id: string; name: string } — MODIFIERS GONE!
 
 /**
- * Identity mapping via `as` — breaks homomorphic detection.
- * readonly and ? are silently stripped even though keys are unchanged.
+ * Identity mapping via `as K` — a no-op that adds visual noise.
+ * The keys are unchanged, so the remapping serves no purpose.
+ * Prefer the simpler `{ [K in keyof T]: T[K] }` form instead.
  */
 export type IdentityStripModifiers<T> = { [K in keyof T as K]: T[K] };
 
@@ -185,16 +185,13 @@ export type WrapEachInArray<T> = T extends unknown ? T[] : never;
 // The trick: compare [T] (no distribution) against [UnionMember] (distributed).
 // If T is a union, the distributed version will differ from the non-distributed one.
  */
-export type IsUnion<T> =
-  IsNeverFixed<T> extends true
-    ? false
-    : [T] extends [T]
-      ? T extends T
-        ? IsExact<T, T> extends true
-          ? false
-          : true
-        : never
-      : false;
+export type IsUnion<T> = [T] extends [never]
+  ? false
+  : (T extends unknown ? (x: T) => void : never) extends (x: infer U) => void
+    ? [U] extends [T]
+      ? false
+      : true
+    : false;
 
 // Simplified IsUnion using the standard trick:
 // If T is a single type, [T] extends [T] and the distributed version is identical.
@@ -266,7 +263,7 @@ function main(): void {
   type _Preserved = PreserveModifiers<_Source>;
   // Preserved is { readonly id: string; name?: string } — modifiers kept
   type _Stripped = IdentityStripModifiers<_Source>;
-  // Stripped is { id: string; name: string } — modifiers lost
+  // Stripped has same shape as Source — as K is a no-op, prefer the bare form
   console.log("Modifiers preserved:", true);
 }
 

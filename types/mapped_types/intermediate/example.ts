@@ -6,20 +6,11 @@
  * optionality and readonly on every property at once.
  */
 
-// ─── Don't: Partial<T> when you need ALL keys optional for a different reason ───
+// ─── Don't: Manually retyping every property as optional ─────────────────────
 
-/**
- * DON'T — Using `Partial<T>` works but hides intent.
- * If you're building a utility that always makes every key optional,
- * wrapping Partial hides what's happening and couples you to the built-in.
- * Worse: manually retyping every property when Partial won't do.
- */
-export type BadPartial<T> = {
-  [K in keyof T]?: T[K];
-  // This IS what Partial<T> does — but if you need to combine it with
-  // other transformations (e.g. make optional AND stringify), you can't
-  // compose Partial with another utility without understanding mapped types.
-};
+// DON'T — Writing out every property with `?` by hand is tedious and fragile.
+// If the source type changes, this copy silently goes out of sync.
+// The mapped-type solution (MakeAllOptional below) stays in sync automatically.
 
 // The real problem: manually retyping when you don't know mapped types.
 export interface UserProfile {

@@ -77,7 +77,7 @@ type NonStringEvent = FilterString<MixedEvent>;
 // This is the complement of RemoveFromUnion.
 
 /** Keep only members from union T that extend U. */
-type KeepOnly<T, U> = T extends U ? U : never;
+type KeepOnly<T, U> = T extends U ? T : never;
 
 type OnlyErrorStatus = KeepOnly<Status, "error">;
 // "pending" → never, "active" → never, ..., "error" → "error"
@@ -99,13 +99,13 @@ const ALL_STATUSES = new Set<string>(VALID_STATUSES);
  * Creates a filtered status string, validating at runtime.
  * Returns the status if valid and not excluded, null otherwise.
  */
-function createFilteredStatus<T extends Status>(
+function createFilteredStatus<T extends Status, E extends Status>(
   status: T,
-  exclude: Status,
-): RemoveFromUnion<T, typeof exclude> | null {
+  exclude: E,
+): RemoveFromUnion<T, E> | null {
   if (!ALL_STATUSES.has(status)) return null;
-  if (status === exclude) return null;
-  return status as RemoveFromUnion<T, typeof exclude> | null;
+  if (status === (exclude as Status)) return null;
+  return status as RemoveFromUnion<T, E> | null;
 }
 
 // ─── Do: `ExtractMember<T, U>` — extract by base type ──────────────

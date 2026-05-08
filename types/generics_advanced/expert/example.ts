@@ -9,7 +9,7 @@
 // Here, `key` is inferred as `string`, not `"firstName"`.
 // The return type of `createRoute("firstName")` is `{ key: string }` — the literal is lost.
 // You *could* assert `as "firstName"` at the call site, but that's fragile and duplicative.
-function createRouteBad(key: any): { key: string } {
+function createRouteBad(key: string): { key: string } {
   return { key };
 }
 
@@ -148,10 +148,12 @@ function firstOrFallbackLegacy<T>(arr: T[], fallback: NoInferLegacy<T>): T {
   return arr.length > 0 ? arr[0] : fallback;
 }
 
-// A cleaner merge that uses NoInfer on the second parameter so U doesn't
-// get independently inferred — it must be compatible with T's structure.
-function mergeWithConstraint<T, U extends T>(a: T, b: NoInfer<U>): T & U {
-  return { ...a, ...b } as T & U;
+// Constrain U to extend T while preserving extra properties from `b`.
+// The constraint `U extends T` ensures `b` is a subtype of `a`, so all of `a`'s
+// properties are present in `b` (possibly overridden), and any extra props on `b`
+// flow into the return type `T & U`.
+function mergeWithConstraint<T extends Record<string, unknown>, U extends T>(a: T, b: U): T & U {
+  return { ...a, ...b };
 }
 
 // ─── Demo ──────────────────────────────

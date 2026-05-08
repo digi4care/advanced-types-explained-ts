@@ -8,9 +8,11 @@
 // `any` erases all type information. The return type `any & { id: string }`
 // simplifies to `any`, so callers get no autocomplete and no type checking.
 // Every property access compiles — even typos like `result.namme`.
-// function addIdToObject(obj: any): any & { id: string } {
-//   return { ...obj, id: crypto.randomUUID() };
-// }
+
+function dirtyAddIdToObject(obj: any): any & { id: string } {
+  return { ...obj, id: crypto.randomUUID() };
+}
+void dirtyAddIdToObject;
 
 // ─── Do: Generic Function with Inference ──────────────────────────────
 
@@ -24,9 +26,11 @@ function addIdToObject<T>(obj: T): T & { id: string } {
 // This accepts any key string — even ones that don't exist on the object —
 // and returns `unknown`, forcing every caller to narrow the type manually.
 // The key→value relationship is lost entirely.
-// function getValue(obj: Record<string, unknown>, key: string): unknown {
-//   return obj[key];
-// }
+
+function dirtyGetValue(obj: Record<string, unknown>, key: string): unknown {
+  return obj[key];
+}
+void dirtyGetValue;
 
 // ─── Do: Linking Parameters via Constraints ──────────────────────────────
 
@@ -53,7 +57,11 @@ function getDeepValue<T, K1 extends keyof T, K2 extends keyof T[K1]>(
 // Without a default generic for TPrefix, every call site must repeat the
 // full `Extract<keyof TObj, ...>` expression explicitly, or pass two generic
 // arguments every time — noisy and error-prone.
-// type UserKeys = Extract<keyof ApiRoutes, `${"getUser"}${string}`>; // repeated everywhere
+
+// Without a default, every call site repeats the full Extract expression:
+type DirtyApiRoutes = { getUser: string; createUser: string; healthCheck: string };
+type DirtyUserKeys = Extract<keyof DirtyApiRoutes, `${"getUser"}${string}`>;
+// Usage: DirtyUserKeys resolves to "getUser" — but must be repeated at every call site.
 
 // ─── Do: Default Generic to DRY Up Signatures ──────────────────────────────
 

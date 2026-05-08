@@ -170,10 +170,20 @@ describe("mergeBad loses type relationships", () => {
   });
 });
 
-describe("mergeWithConstraint uses NoInfer to control inference", () => {
-  it("merges when U extends T", () => {
+describe("mergeWithConstraint constrains U to extend T", () => {
+  it("merges identical objects", () => {
     const result = mergeWithConstraint({ x: 1 }, { x: 1 });
 
     expect(result.x).toBe(1);
+  });
+
+  it("preserves extra properties from b", () => {
+    const base = { name: "Alice", age: 30 };
+    const extended = { name: "Alice", age: 30, role: "admin" };
+    const result = mergeWithConstraint(base, extended);
+
+    expect(result.name).toBe("Alice");
+    expect(result.age).toBe(30);
+    expect(result.role).toBe("admin");
   });
 });

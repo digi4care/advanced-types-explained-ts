@@ -3,13 +3,13 @@ import {
   type ActionType,
   type ActionValue,
   type AppConfig,
-  type AugmentedRequest,
   dispatchAction,
   dispatchGlobalEvent,
   type GlobalReducerEventMap,
   type GlobalReducerEventType,
   handleAugmentedRequest,
   type LegacyLibConfig,
+  type LibRequest,
   type MergedConfig,
   mergedConfig,
   readAppConfig,
@@ -123,42 +123,37 @@ describe("GlobalReducerEvent pattern", () => {
   });
 });
 
-// ─── Module augmentation (AugmentedRequest) ──────────────────────────
+// ─── Module augmentation (LibRequest interface merging) ──────────────
 
-describe("AugmentedRequest (module augmentation simulation)", () => {
-  it("returns admin prefix for admin users", () => {
-    const req: AugmentedRequest = {
-      body: {},
-      params: {},
-      userId: "u1",
-      userRole: "admin",
+describe("LibRequest (module augmentation via interface merging)", () => {
+  it("returns authenticated prefix when auth is present", () => {
+    const req: LibRequest = {
+      url: "/api/data",
+      method: "GET",
+      auth: { token: "abc123", userId: "u1" },
     };
-    expect(handleAugmentedRequest(req)).toBe("admin:u1");
+    expect(handleAugmentedRequest(req)).toBe("authenticated:u1");
   });
 
-  it("returns user prefix for regular users", () => {
-    const req: AugmentedRequest = {
-      body: {},
-      params: {},
-      userId: "u2",
-      userRole: "user",
+  it("returns anonymous prefix when auth is absent", () => {
+    const req: LibRequest = {
+      url: "/api/data",
+      method: "POST",
     };
-    expect(handleAugmentedRequest(req)).toBe("user:u2");
+    expect(handleAugmentedRequest(req)).toBe("anonymous:POST /api/data");
   });
 
-  it("handles missing userId and role gracefully", () => {
-    const req: AugmentedRequest = { body: {}, params: {} };
-    expect(handleAugmentedRequest(req)).toBe("user:anonymous");
-  });
-
-  it("AugmentedRequest extends LibRequest fields", () => {
-    const req: AugmentedRequest = {
-      body: { key: "val" },
-      params: { id: "123" },
-      userId: "u3",
+  it("LibRequest contains merged properties from both declarations", () => {
+    const req: LibRequest = {
+      url: "/api/test",
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      auth: { token: "t1", userId: "u3" },
     };
-    expect(req.body).toEqual({ key: "val" });
-    expect(req.params).toEqual({ id: "123" });
+    expect(req.url).toBe("/api/test");
+    expect(req.method).toBe("PUT");
+    expect(req.headers).toEqual({ "Content-Type": "application/json" });
+    expect(req.auth?.userId).toBe("u3");
   });
 });
 

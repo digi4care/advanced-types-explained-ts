@@ -6,16 +6,20 @@
  * and binds the captured portion to the `infer` variable.
  */
 
-// ─── Don't: T[0] on unknown arrays — returns T | undefined ──────────
-//
-// Indexing a generic array doesn't guarantee a tuple. TypeScript returns
-// `T[number]` which is the union of all element types — or `undefined`
-// if `noUncheckedIndexedAccess` is on. No compile-time proof the value exists.
+// ─── Don't: T[0] indexed access — no infer, no distribution control ────────
+
+// Indexed access doesn't use `infer`, so you lose explicit intent.
+// On a tuple like [number, string], T[0] works — but it's a positional hack.
+// On a generic array `T extends unknown[]`, T[0] gives the element type,
+// NOT "the first element" — there's no structural guarantee of position.
+// If T is a union of tuples, indexed access distributes unpredictably.
+// `infer First` in a tuple pattern is explicit, readable, and type-safe.
 
 type DirtyFirst<T> = T extends unknown[] ? T[0] : never;
-// For `string[]`, this gives `string | undefined` — not the first element's type.
-// For `[number, string, boolean]`, it still gives `number | undefined`
-// because TS can't prove the index is in bounds without tuple narrowing.
+// For `string[]`, this gives `string` — same as any element, not "first".
+// For `[number, string, boolean]`, it gives `number` — correct by coincidence.
+// For a union like `string[] | [number, boolean]`, T[0] produces
+// `string | number | boolean` — all possible element types mixed together.
 
 // ─── Don't: `as ExpectedType` to unwrap promises — lies to the compiler ──
 //

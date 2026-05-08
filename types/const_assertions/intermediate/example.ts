@@ -154,8 +154,8 @@ type StatusCode = (typeof STATUS_CODES)[keyof typeof STATUS_CODES];
 
 /**
  * Creates a readonly tuple from the arguments, preserving literal types.
- * Without `<const>`, `createTuple("a", "b")` → `["a", "b"]` widened to `string[]`.
- * With `<const>`, it stays `readonly ["a", "b"]`.
+ * Without `<const>`, `createTuple("a", "b")` → mutable tuple `["a", "b"]`.
+ * With `<const>`, it becomes `readonly ["a", "b"]` — deeply immutable.
  */
 function createTuple<const T extends readonly string[]>(...items: T): T {
   return items;
@@ -163,9 +163,12 @@ function createTuple<const T extends readonly string[]>(...items: T): T {
 
 /**
  * Generic lookup: finds a role in the ROLES array.
- * The `<const T>` parameter preserves the literal type of the input.
+ * `<const T extends string>` preserves the literal type of the input,
+ * so `hasRole("admin")` narrows T to `"admin"` rather than `string`.
+ * Without `const`, T would still be `"admin"` (literal inference), but
+ * `const` guarantees it even in complex call chains.
  */
-function hasRole<const T extends Role>(role: T): boolean {
+function hasRole<const T extends string>(role: T): boolean {
   return (ROLES as readonly string[]).includes(role);
 }
 

@@ -27,12 +27,14 @@ export type MyReadonly<T> = {
 };
 
 // ============================================================
-// DON'T: Using Record<string, any> to pick properties
+// DON'T: Manually retyping properties when you only need a subset
 // ============================================================
-// `Record<string, any>` erases every key — the type system sees an
-// opaque dictionary, not specific keys. You lose autocomplete,
-// refactoring safety, and any guarantee the keys actually exist.
-type _PickedUserBad = Record<string, any>;
+// Duplicating properties duplicates effort — if User gains or changes a
+// field, this type silently goes out of sync and compiles fine.
+type _BadUserProfile = {
+  name: string;
+  email: string;
+};
 
 // ============================================================
 // DO: MyPick constrains K to actual keys and preserves types

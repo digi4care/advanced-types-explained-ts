@@ -169,22 +169,22 @@ export function dispatchGlobalEvent<K extends GlobalReducerEventType>(
 
 /** Represents a library's base Request type (e.g. Express). */
 export interface LibRequest {
-  body: unknown;
-  params: Record<string, string>;
+  url: string;
+  method: string;
+  headers?: Record<string, string>;
 }
 
-/** Module-augmented version — extending the base with custom fields. */
-export interface AugmentedRequest extends LibRequest {
-  userId?: string;
-  userRole?: "admin" | "user";
+// Module augmentation — merge additional properties into LibRequest
+export interface LibRequest {
+  auth?: { token: string; userId: string };
 }
 
-/** Handler receives the augmented type — `req.userId` is fully typed. */
-export function handleAugmentedRequest(req: AugmentedRequest): string {
-  if (req.userRole === "admin") {
-    return `admin:${req.userId ?? "unknown"}`;
+/** Handler uses the merged type directly — `req.auth` is fully typed. */
+export function handleAugmentedRequest(req: LibRequest): string {
+  if (req.auth) {
+    return `authenticated:${req.auth.userId}`;
   }
-  return `user:${req.userId ?? "anonymous"}`;
+  return `anonymous:${req.method} ${req.url}`;
 }
 
 // ─── Do: typeof import — derive union types from a constants module ───────────
@@ -325,11 +325,10 @@ function main(): void {
   console.log(dispatchAction(action, { name: "Bob" }));
 
   // Augmented request
-  const req: AugmentedRequest = {
-    body: {},
-    params: {},
-    userId: "u42",
-    userRole: "admin",
+  const req: LibRequest = {
+    url: "/api/users",
+    method: "GET",
+    auth: { token: "abc", userId: "u42" },
   };
   console.log(handleAugmentedRequest(req));
 

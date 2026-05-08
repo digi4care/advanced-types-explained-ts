@@ -88,17 +88,19 @@ type Split<S extends string, D extends string> = S extends `${infer Head}${D}${i
 // ─── Do: ParseSearchParams<Q> — typed query string parsing ────────
 //
 // Uses template literal types to extract key-value pairs from a query string.
-// Produces a tuple of [key, value] pairs that can be further processed.
-
+// Produces a typed object where each key maps to its exact value string.
+// The recursive intersection pattern preserves precise key→value pairing.
 /**
- * Parses a query string into a tuple of [key, value] string pairs.
- * "name=Alice&age=30" → [["name", "Alice"], ["age", "30"]]
+ * Parses a query string into a typed object preserving exact key-value pairing.
+ * "name=Alice&age=30" → { name: "Alice" } & { age: "30" } → { name: "Alice"; age: "30" }
+ * TypeScript's leftmost-biased inference makes V stop at the first "&",
+ * so no additional splitting of V is needed.
  */
 type ParseSearchParams<Q extends string> = Q extends `${infer K}=${infer V}&${infer Rest}`
-  ? [[K, V extends `${infer Val}&${string}` ? Val : V], ...ParseSearchParams<Rest>]
+  ? Record<K, V> & ParseSearchParams<Rest>
   : Q extends `${infer K}=${infer V}`
-    ? [[K, V]]
-    : never;
+    ? Record<K, V>
+    : {};
 
 // ─── Do: CreateRoute<T> — build typed route strings ───────────────
 //
@@ -143,9 +145,7 @@ function removePrefixedKeys<T extends object, P extends string>(
  * Parses a URL search string into a typed object.
  * Returns an object with string values for each parameter.
  */
-function parseSearchParams<Q extends string>(
-  search: Q,
-): { [K in ParseSearchParams<Q>[number][0]]: ParseSearchParams<Q>[number][1] } {
+function parseSearchParams<Q extends string>(search: Q): ParseSearchParams<Q> {
   const params = {} as Record<string, string>;
   if (!search) return params as never;
   for (const part of search.split("&")) {

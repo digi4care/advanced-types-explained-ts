@@ -10,8 +10,10 @@
 // Why it's bad:
 // - `any` accepts literally everything. You lose all information about
 //   what the function received.
-// - You can't narrow: `typeof value === "string"` works at runtime but
-//   TypeScript still treats the result as `any`.
+// - Outside a runtime `typeof` check, every property access is unchecked —
+//   `value.foo.bar` compiles even though `any` carries no such fields.
+//   TypeScript *does* narrow `any` inside `typeof` branches, but `any`
+//   doesn't prevent wrong types from being passed in the first place.
 // - No autocomplete, no type checking, no safety.
 
 function dirtyFormat(value: any): string {

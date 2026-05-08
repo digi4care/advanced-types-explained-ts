@@ -101,16 +101,25 @@ describe("Split (type level)", () => {
 
 describe("ParseSearchParams (type level)", () => {
   it("parses simple key=value pair", () => {
-    const _check: AssertEqual<ParseSearchParams<"name=Alice">, [["name", "Alice"]]> = ok;
+    const _check: AssertEqual<ParseSearchParams<"name=Alice">, { name: "Alice" }> = ok;
     expect(_check).toBe(true);
   });
 
-  it("parses multiple pairs", () => {
+  it("parses multiple pairs preserving key-value mapping", () => {
     const _check: AssertEqual<
       ParseSearchParams<"name=Alice&age=30">,
-      [["name", "Alice"], ["age", "30"]]
+      { name: "Alice" } & { age: "30" }
     > = ok;
     expect(_check).toBe(true);
+  });
+
+  it("preserves exact value per key (not union of all values)", () => {
+    // This is the key test: age must be "30" specifically, not "Alice" | "30"
+    type Result = ParseSearchParams<"name=Alice&age=30">;
+    const _name: AssertEqual<Result["name"], "Alice"> = ok;
+    const _age: AssertEqual<Result["age"], "30"> = ok;
+    expect(_name).toBe(true);
+    expect(_age).toBe(true);
   });
 });
 

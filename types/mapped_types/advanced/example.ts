@@ -85,6 +85,52 @@ function typedObjectKeys<T extends object>(obj: T): (keyof T)[] {
   return Object.keys(obj) as (keyof T)[];
 }
 
+// ─── Key Remapping with `as` clause ─────────────────────────────
+
+// ──── Don't: Manually listing keys that match a value type ────────
+// Inspecting each property and building a new type by hand is fragile
+// and silently goes out of sync when the source type changes.
+
+const _badStringKeysOnly: Record<string, any> = { name: "a", email: "b" };
+// No guarantee these are the ONLY string-valued keys of User.
+
+// ──── Do: FilterByValue<T, V> — keep only keys whose value extends V
+
+/**
+ * The `as` clause in `[K in keyof T as ...]: T[K]` lets you filter or
+ * transform keys during the mapped type iteration. Returning `never`
+ * for a key removes it from the result.
+ */
+type FilterByValue<T, V> = {
+  [K in keyof T as T[K] extends V ? K : never]: T[K];
+};
+
+type UserStringFields = FilterByValue<User, string>;
+// { name: string; email: string }
+
+// ──── Don't: Manually writing getter function signatures ──────────
+// Writing each getter by hand is tedious and goes out of sync when
+// the source type changes.
+
+type _BadGetters = {
+  getName: () => string;
+  getEmail: () => string;
+  // If User gains a new string field, you must remember to add it here.
+};
+
+// ──── Do: Getters<T> — generate getter signatures with template literals
+
+/**
+ * Combines `as` with template literal types and `Capitalize` to transform
+ * each key into a `get${CapitalizedKey}` method name.
+ */
+type Getters<T> = {
+  [K in keyof T as K extends string ? `get${Capitalize<K>}` : never]: () => T[K];
+};
+
+type UserGetters = Getters<User>;
+// { getId: () => number; getName: () => string; ... }
+
 // ─── Demo ─────────────────────────────────────────────────────────
 
 function main(): void {
@@ -159,6 +205,8 @@ function main(): void {
 }
 
 export {
+  type FilterByValue,
+  type Getters,
   type MakeAllOptional,
   type MyPick,
   type MyReadonly,
@@ -166,6 +214,8 @@ export {
   type StringifyAll,
   typedObjectKeys,
   type User,
+  type UserGetters,
+  type UserStringFields,
 };
 
 main();

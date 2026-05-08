@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import type { MakeAllOptional, MyPick, MyReadonly, Point, StringifyAll, User } from "./example.js";
+import type {
+  FilterByValue,
+  Getters,
+  MakeAllOptional,
+  MyPick,
+  MyReadonly,
+  Point,
+  StringifyAll,
+  User,
+  UserGetters,
+  UserStringFields,
+} from "./example.js";
 import { typedObjectKeys } from "./example.js";
 
 // ─── MyPick tests ─────────────────────────────────────────────────
@@ -195,5 +206,83 @@ describe("typedObjectKeys", () => {
   it("returns empty array for empty object", () => {
     const keys = typedObjectKeys({});
     expect(keys).toEqual([]);
+  });
+});
+
+// ─── Key Remapping tests ─────────────────────────────────────────
+
+type AssertEqual<T, U> = [T] extends [U] ? ([U] extends [T] ? true : false) : false;
+const ok: true = true;
+
+describe("FilterByValue", () => {
+  it("keeps only string-valued keys from User", () => {
+    type Expected = { name: string; email: string };
+    type Check = AssertEqual<UserStringFields, Expected>;
+    const _check: Check = ok;
+    expect(_check).toBe(true);
+  });
+
+  it("filters number-valued keys", () => {
+    type Result = FilterByValue<User, number>;
+    type Expected = { id: number; age: number };
+    type Check = AssertEqual<Result, Expected>;
+    const _check: Check = ok;
+    expect(_check).toBe(true);
+  });
+
+  it("returns empty when no keys match", () => {
+    type Result = FilterByValue<Point, string>;
+    type Expected = {};
+    type Check = AssertEqual<Result, Expected>;
+    const _check: Check = ok;
+    expect(_check).toBe(true);
+  });
+
+  it("keeps boolean-valued keys", () => {
+    type Result = FilterByValue<User, boolean>;
+    type Expected = { active: boolean };
+    type Check = AssertEqual<Result, Expected>;
+    const _check: Check = ok;
+    expect(_check).toBe(true);
+  });
+});
+
+describe("Getters", () => {
+  it("generates getter names for User", () => {
+    type Expected = {
+      getId: () => number;
+      getName: () => string;
+      getEmail: () => string;
+      getAge: () => number;
+      getActive: () => boolean;
+    };
+    type Check = AssertEqual<UserGetters, Expected>;
+    const _check: Check = ok;
+    expect(_check).toBe(true);
+  });
+
+  it("generates getter names for Point", () => {
+    type Result = Getters<Point>;
+    type Expected = {
+      getX: () => number;
+      getY: () => number;
+      getZ: () => number;
+    };
+    type Check = AssertEqual<Result, Expected>;
+    const _check: Check = ok;
+    expect(_check).toBe(true);
+  });
+
+  it("getter return types match original value types", () => {
+    const getters: UserGetters = {
+      getId: () => 1,
+      getName: () => "Ada",
+      getEmail: () => "ada@example.com",
+      getAge: () => 30,
+      getActive: () => true,
+    };
+    expect(getters.getId()).toBe(1);
+    expect(getters.getName()).toBe("Ada");
+    expect(getters.getActive()).toBe(true);
   });
 });

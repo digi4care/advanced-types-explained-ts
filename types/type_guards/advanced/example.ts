@@ -62,7 +62,12 @@ export function isString(val: unknown): val is string {
  * Using `in` operator to check for property existence narrows union types.
  */
 export function isNamedObject(val: unknown): val is { name: string } {
-  return typeof val === "object" && val !== null && "name" in val;
+  return (
+    typeof val === "object" &&
+    val !== null &&
+    "name" in val &&
+    typeof (val as Record<string, unknown>).name === "string"
+  );
 }
 
 /**
