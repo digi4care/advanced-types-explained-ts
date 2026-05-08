@@ -36,9 +36,9 @@ const _annotatedConfig: Record<string, RouteConfig> = {
 // A typo like `paht` instead of `path` passes silently — no error at all.
 
 const _constOnlyConfig = {
-  home: { paht: "/", method: "GET" as const, requiresAuth: false },
+  home: { paht: "/", method: "GET", requiresAuth: false },
   //            ^^^^ typo — no error! `as const` doesn't validate shape.
-  dashboard: { path: "/dashboard", method: "GET" as const, requiresAuth: true },
+  dashboard: { path: "/dashboard", method: "GET", requiresAuth: true },
 } as const;
 // This compiles cleanly despite the typo. No type error at all.
 

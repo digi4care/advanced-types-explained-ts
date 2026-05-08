@@ -50,7 +50,7 @@ type Theme = "light" | "dark" | "system";
 // Arrays become optional arrays of DeepPartial elements.
 // Functions are left untouched (you usually want real functions in mocks).
 
-export type DeepPartial<T> = T extends (...args: any[]) => any
+export type DeepPartial<T> = T extends (...args: never[]) => unknown
   ? T
   : T extends ReadonlyArray<infer U>
     ? Array<DeepPartial<U>>
@@ -136,7 +136,7 @@ function buildConfig(input: RequiredWithUndefined<ConfigStrict>): {
 
 // ─── DeepReadonly<T> — recursively freezes all properties ───────
 
-export type DeepReadonly<T> = T extends (...args: any[]) => any
+export type DeepReadonly<T> = T extends (...args: never[]) => unknown
   ? T
   : T extends ReadonlyArray<infer U>
     ? ReadonlyArray<DeepReadonly<U>>

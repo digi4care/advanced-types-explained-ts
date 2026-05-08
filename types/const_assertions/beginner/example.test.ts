@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CONFIG, getRoleList, ROLES, type Role } from "./example.js";
+import { CONFIG, getRoleList, ROLES, type Role, STATUSES, type Status } from "./example.js";
 
 type AssertEqual<T, U> = [T] extends [U] ? ([U] extends [T] ? true : false) : false;
 
@@ -38,5 +38,19 @@ describe("const assertions — beginner", () => {
   it("CONFIG is deeply readonly", () => {
     // @ts-expect-error — Cannot assign to 'host' because it is a read-only property
     CONFIG.host = "other";
+  });
+
+  it("STATUSES is readonly and derives the Status union", () => {
+    expect(STATUSES).toEqual(["active", "inactive"]);
+    expect(STATUSES.length).toBe(2);
+
+    type Expected = "active" | "inactive";
+    const _check: AssertEqual<Status, Expected> = true;
+    expect(_check).toBe(true);
+  });
+
+  it("STATUSES is readonly — type system prevents mutation", () => {
+    // @ts-expect-error — Property 'push' does not exist on readonly tuple
+    (STATUSES as string[]).push("pending");
   });
 });

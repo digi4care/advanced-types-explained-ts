@@ -10,7 +10,7 @@ type AssertEqual<T, U> = [T] extends [U] ? ([U] extends [T] ? true : false) : fa
 it("TupleToObject maps tuple values to an object type", () => {
   type Input = readonly ["a", "b"];
   type Result = TupleToObject<Input>;
-  type Expected = { readonly a: "a"; readonly b: "b" };
+  type Expected = { a: "a"; b: "b" };
 
   const _check: AssertEqual<Result, Expected> = true;
   expect(_check).toBe(true);
@@ -18,14 +18,14 @@ it("TupleToObject maps tuple values to an object type", () => {
 
 it("TupleToObject works with a single-element tuple", () => {
   type Result = TupleToObject<readonly ["only"]>;
-  type Expected = { readonly only: "only" };
+  type Expected = { only: "only" };
 
   const _check: AssertEqual<Result, Expected> = true;
   expect(_check).toBe(true);
 });
 
 it("ResponseKeyMap matches the responseKeys tuple", () => {
-  type Expected = { readonly status: "status"; readonly error: "error"; readonly data: "data" };
+  type Expected = { status: "status"; error: "error"; data: "data" };
 
   const _check: AssertEqual<ResponseKeyMap, Expected> = true;
   expect(_check).toBe(true);

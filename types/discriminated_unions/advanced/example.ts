@@ -1,53 +1,26 @@
 /**
- * Discriminated Unions — using a common `type` (or `status`) discriminant field
- * to let TypeScript narrow union members at compile time.
+ * Discriminated Unions — Advanced patterns
  *
- * Based on Matt Pocock's videos on state machines, event dispatch,
- * and exhaustive matching with `never`.
+ * Builds on the EventMap + ExtractPayload + sendEvent patterns from intermediate.
+ * This level introduces:
+ * - Runtime `as` casts vs compile-time narrowing (Don't pattern)
+ * - State machines with discriminated unions (AsyncState)
+ * - Exhaustive matching with `never`
+ * - Union builder: derive discriminated unions from a definition map
+ * - Type-safe state transitions with mapped types
  */
 
-// ─── Don't: Loose event types with `any` payload ──────────────────────────────
+import { type EventMap, handleEvent } from "../intermediate/example.js";
 
-/**
- * DON'T — Using `type: string` and `payload: any`.
- *
- * Why it's bad:
- * - No autocomplete for event type — you must memorize valid strings.
- * - No payload safety — TypeScript cannot verify the shape.
- * - Runtime `as` casts everywhere, which silently hide mismatches.
- */
-export type BadEvent = {
-  type: string;
-  payload: any;
-};
-
-/** Every call compiles — even nonsensical ones. */
-function handleBadEvent(_event: BadEvent): void {}
-
-// These all "work" — and all are wrong:
-handleBadEvent({ type: "login", payload: { userId: "abc" } });
-handleBadEvent({ type: "login", payload: "whoops a string" });
-handleBadEvent({ type: "nonsense", payload: null });
-
-// ─── Don't: Optional-everything bag ──────────────────────────────
-
-/**
- * DON'T — Single object with all possible fields as optional.
- *
- * Why it's bad:
- * - Nothing prevents `userId` + `error` being set simultaneously.
- * - Consumer must check every field — no narrowing.
- * - Adding a new event means adding more optional fields, not a new union member.
- */
-export type BagEvent = {
-  type: string;
-  userId?: string;
-  name?: string;
-  error?: string;
-};
-
-/** You can pass contradictory data and TypeScript won't complain. */
-const _bag: BagEvent = { type: "login", userId: "u1", error: "broke" };
+// Re-export intermediate types so consumers import from a single module
+export {
+  type EventMap,
+  type ExtractPayload,
+  handleEvent,
+  type LoginPayload,
+  type LogoutPayload,
+  sendEvent,
+} from "../intermediate/example.js";
 
 // ─── Don't: Runtime type guards with `as` casts ──────────────────────────────
 
@@ -73,81 +46,6 @@ function handleBadDiscriminated(event: BadDiscriminatedEvent): void {
 }
 
 handleBadDiscriminated({ type: "login", payload: { oops: "wrong shape" } });
-
-// ─── Do: EventMap pattern — discriminated union ──────────────────────────────
-
-/**
- * DO — Define events as a discriminated union with `type` as the discriminant.
- *
- * Why it's better:
- * - TypeScript narrows to the correct member inside `switch` / `if`.
- * - Payload shape is locked to the event type — impossible to mismatch.
- * - Adding a new event is adding a union member, not mutating an existing type.
- * - Full autocomplete on `type` and on narrowed `payload`.
- */
-export type EventMap =
-  | { type: "login"; payload: { userId: string } }
-  | { type: "logout" }
-  | { type: "updateName"; payload: { name: string } }
-  | { type: "error"; payload: { message: string; code: number } };
-
-/** Typed handler — TypeScript narrows `event.payload` in each branch. */
-export function handleEvent(event: EventMap): string {
-  switch (event.type) {
-    case "login":
-      return `user:${event.payload.userId}`;
-    case "logout":
-      return "logged out";
-    case "updateName":
-      return `name:${event.payload.name}`;
-    case "error":
-      return `error:${event.payload.code}:${event.payload.message}`;
-  }
-}
-
-// ─── Do: ExtractPayload — conditional type for payload extraction ──────────────
-
-/**
- * DO — Generic helper that extracts the payload for a given event type.
- *
- * Uses a conditional type to look up the right member of the discriminated union.
- * If the event has no payload (e.g. "logout"), resolves to `undefined`.
- *
- * Why it's better:
- * - Callers never touch `payload` directly — they go through this type.
- * - Changing the union automatically updates every extraction site.
- */
-export type ExtractPayload<TUnion extends { type: string }, TType extends TUnion["type"]> =
-  Extract<TUnion, { type: TType }> extends { payload: infer P } ? P : undefined;
-
-/** Usage: ExtractPayload<EventMap, "login"> → { userId: string } */
-export type LoginPayload = ExtractPayload<EventMap, "login">;
-export type LogoutPayload = ExtractPayload<EventMap, "logout">;
-
-// ─── Do: sendEvent — generic dispatcher with conditional payload ──────────────
-
-/**
- * DO — Generic `sendEvent` that requires payload only when the event type has one.
- *
- * Uses named tuples so IDE tooltips say `payload:` instead of `args[0]`.
- * When the event has no payload (e.g. "logout"), calling with extra args is a
- * type error.
- *
- * Why it's better:
- * - `sendEvent("login", { userId: "abc" })` — required payload, type-checked.
- * - `sendEvent("logout")` — no payload allowed.
- * - Impossible to send the wrong payload shape for the wrong event type.
- */
-export function sendEvent<TType extends EventMap["type"]>(
-  ...args: ExtractPayload<EventMap, TType> extends undefined
-    ? [type: TType]
-    : [type: TType, payload: ExtractPayload<EventMap, TType>]
-): EventMap {
-  if (args.length === 1) {
-    return { type: args[0] } as EventMap;
-  }
-  return { type: args[0], payload: args[1] } as EventMap;
-}
 
 // ─── Do: AsyncState — state machine with discriminated union ──────────────────
 
@@ -214,17 +112,92 @@ export function handleExhaustive(event: EventMap): string {
   }
 }
 
+// ─── Do: Union builder — derive discriminated union from a definition map ──────
+
+/**
+ * DO — Instead of hand-writing each union member, define payload shapes
+ * in a single interface and derive the full discriminated union automatically.
+ *
+ * Adding a new event means adding one property — the union grows itself.
+ * This is the "configuration-driven" approach to discriminated unions.
+ */
+
+// Step 1: Define payload shapes per event type
+export interface EventPayloads {
+  login: { userId: string };
+  logout: undefined;
+  updateName: { name: string };
+  error: { message: string; code: number };
+}
+
+// Step 2: Build a single union member — events without payloads get no `payload` field
+type EventMember<
+  Kind extends keyof EventPayloads,
+  Payload = EventPayloads[Kind],
+> = Payload extends undefined ? { type: Kind } : { type: Kind; payload: Payload };
+
+// Step 3: Map over all keys to produce the full union
+export type BuiltEventMap = {
+  [K in keyof EventPayloads]: EventMember<K>;
+}[keyof EventPayloads];
+
+// BuiltEventMap is structurally identical to EventMap but derived from EventPayloads.
+// Adding a new event only requires editing EventPayloads — nothing else changes.
+
+// ─── Do: Type-safe state transitions ──────────────────────────────────────────
+
+/**
+ * DO — Use a mapped type to define which transitions are allowed.
+ * The `transition` function only accepts valid next states for the current state.
+ * TypeScript rejects impossible transitions at compile time.
+ */
+
+export type StateStatus = AsyncState<unknown>["status"]; // "idle" | "loading" | "success" | "error"
+
+/** Maps each state to the set of states it may transition to. */
+export type TransitionTable = {
+  idle: "loading";
+  loading: "success" | "error";
+  success: "idle" | "loading";
+  error: "idle" | "loading";
+};
+
+/** Extract valid next states for a given state — key building block for state machines. */
+export type NextState<S extends StateStatus> = TransitionTable[S];
+
+/**
+ * Type-safe transition — `nextStatus` must be a valid target for `currentStatus`.
+ *
+ * transition("idle", "loading")       ✓
+ * transition("idle", "success")       ✗ — can't skip loading
+ * transition("loading", "error")      ✓
+ * transition("error", "idle")         ✓
+ */
+export function transition<T, S extends StateStatus>(
+  _currentStatus: S,
+  nextStatus: TransitionTable[S],
+  data?: T,
+  error?: Error,
+): AsyncState<T> {
+  const status = nextStatus as StateStatus;
+  switch (status) {
+    case "idle":
+      return { status: "idle" };
+    case "loading":
+      return { status: "loading" };
+    case "success":
+      return { status: "success", data: data as T };
+    case "error":
+      return { status: "error", error: error ?? new Error("unknown") };
+  }
+}
+
 // ─── Demo ──────────────────────────────────────────────────────────────────────
 
 function main(): void {
-  // EventMap — autocomplete and narrowing
+  // Re-exported from intermediate — autocomplete and narrowing still work
   const loginEvent: EventMap = { type: "login", payload: { userId: "u1" } };
   console.log(handleEvent(loginEvent));
-
-  // sendEvent — payload required for "login", forbidden for "logout"
-  const e1 = sendEvent("login", { userId: "u42" });
-  const e2 = sendEvent("logout");
-  console.log(handleEvent(e1), handleEvent(e2));
 
   // AsyncState — state machine
   const states: AsyncState<number>[] = [
@@ -239,6 +212,20 @@ function main(): void {
 
   // Exhaustive match
   console.log(handleExhaustive({ type: "updateName", payload: { name: "Ada" } }));
+
+  // Type-safe transitions
+  const loading = transition<string, "idle">("idle", "loading");
+  console.log(renderState(loading)); // "loading…"
+
+  const success = transition<string, "loading">("loading", "success", "done");
+  console.log(renderState(success)); // "got:\"done\""
+
+  // @ts-expect-error — cannot go from idle to success directly
+  transition<string, "idle">("idle", "success");
+
+  // BuiltEventMap — structurally identical to EventMap
+  const built: BuiltEventMap = { type: "login", payload: { userId: "u2" } };
+  console.log(handleEvent(built));
 }
 
 main();

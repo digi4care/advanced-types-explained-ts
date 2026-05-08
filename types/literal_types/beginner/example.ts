@@ -119,7 +119,7 @@ void narrow;
 // `as const` tells TypeScript: "keep the narrowest possible type."
 // The array becomes a readonly tuple with literal element types.
 
-const ROLES = ["admin", "editor", "viewer"] as const;
+export const ROLES = ["admin", "editor", "viewer"] as const;
 // typeof ROLES → readonly ["admin", "editor", "viewer"]
 // ROLES[0] → "admin" (literal, not string)
 

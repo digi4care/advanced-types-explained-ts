@@ -50,7 +50,7 @@ function len(val: string | number): number {
   if (typeof val === "string") {
     return val.length; // val: string
   }
-  return val.toFixed(0).length; // val: number
+  return String(val).length; // val: number
 }
 
 // ─── Do: Proper optional handling — provide a default ──────────────

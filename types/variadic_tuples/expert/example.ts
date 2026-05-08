@@ -30,9 +30,9 @@ export type Reverse<T extends readonly unknown[]> = T extends readonly [infer Fi
 
 // ─── Don't: Losing literal types when filtering ──────────────────────
 
-// BAD: `T extends [infer First, ...infer Rest]` matches a *mutable* tuple.
-// When `T` is `readonly [1, "a", 2]`, the mutable constraint causes TypeScript
-// to widen literal types during inference.
+// BAD: `T extends [infer First, ...infer Rest]` is a *mutable* tuple pattern.
+// When `T` is `readonly [1, "a", 2]`, the pattern does NOT match at all,
+// so the type silently falls through to `[]` — every readonly input yields an empty tuple.
 type BadFilter<T extends readonly unknown[], U> = T extends [infer First, ...infer Rest]
   ? First extends U
     ? [First, ...BadFilter<Rest, U>]

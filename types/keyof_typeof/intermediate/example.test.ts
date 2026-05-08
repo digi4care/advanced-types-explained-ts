@@ -5,7 +5,10 @@ import {
   config,
   type DbHost,
   deepConfig,
+  ROUTES,
   type Role,
+  type Route,
+  type RouteKey,
   roles,
   type TodoAction,
   todoConstants,
@@ -188,5 +191,32 @@ describe("typedEntries", () => {
       expect(typeof value).not.toBe("undefined");
       expect([key]).toBeDefined();
     }
+  });
+});
+
+// ─── typeof import simulation (ROUTES) ──────────────────────────────────────
+
+describe("typeof import — derive types from constants object", () => {
+  it("ROUTES preserves all literal values", () => {
+    expect(ROUTES.home).toBe("/");
+    expect(ROUTES.profile).toBe("/profile");
+    expect(ROUTES.settings).toBe("/settings");
+  });
+
+  it("Route is the union of all route values", () => {
+    type Expected = "/" | "/profile" | "/settings";
+    const _check: AssertEqual<Route, Expected> = true;
+    expect(_check).toBe(true);
+  });
+
+  it("RouteKey is the union of all route keys", () => {
+    type Expected = "home" | "profile" | "settings";
+    const _check: AssertEqual<RouteKey, Expected> = true;
+    expect(_check).toBe(true);
+  });
+
+  it("ROUTES is deeply readonly", () => {
+    // @ts-expect-error — Cannot assign to 'home' because it is a read-only property
+    ROUTES.home = "/other";
   });
 });

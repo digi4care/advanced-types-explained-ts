@@ -115,13 +115,19 @@ export type CacheTtl = (typeof deepConfig)["cache"]["ttl"]; // 3600
 // ─── Do: typeof import('…') — turn a module into a type ─────────────────────────
 
 /**
- * DO — Derive a type from an entire module's exports.
- * Useful when constants live in a separate file — no duplicate declarations.
- *
- * type ConstantsType = typeof import('./constants');
- *
- * This grabs the shape of every export from that module as a single type.
+ * DO — Derive types from a constants object — single source of truth.
+ * In real code, the constants would live in a separate module and you'd use
+ * `typeof import('./constants')` to grab every export as a type.
+ * Here we simulate that by defining the constants inline and deriving from them.
  */
+export const ROUTES = {
+  home: "/",
+  profile: "/profile",
+  settings: "/settings",
+} as const;
+
+export type Route = (typeof ROUTES)[keyof typeof ROUTES];
+export type RouteKey = keyof typeof ROUTES;
 
 // ─── Do: Tuple indexed access — get union of all elements ───────────────────────
 

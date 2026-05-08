@@ -19,8 +19,8 @@ type _StatusOld = "active" | "inactive";
 const _statusesOld = ["active", "inactive"]; // widened to string[] — no link to StatusOld
 
 // --- Do: Derive the type FROM the value ---
-const STATUSES = ["active", "inactive"] as const;
-type _Status = (typeof STATUSES)[number]; // "active" | "inactive"
+export const STATUSES = ["active", "inactive"] as const;
+export type Status = (typeof STATUSES)[number]; // "active" | "inactive"
 
 // --- `as const` on an object preserves literal types and makes it deeply readonly ---
 export const CONFIG = {

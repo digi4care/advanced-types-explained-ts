@@ -11,16 +11,17 @@ import {
   type UserId,
 } from "./example.js";
 
-// Type-level assertion helper
-type AssertEqual<T, U> = [T] extends [U] ? ([U] extends [T] ? true : false) : false;
+// Type-level assertion helpers
+type AssertEqual<T, U> = [T] extends [U] ? ([U] extends [T] ? true : never) : never;
+type NotEqual<T, U> = [T] extends [U] ? ([U] extends [T] ? never : true) : true;
 
 describe("branded types", () => {
   // ─── Type-level assertions ──────────────────────────────────────────────
 
   it("Brand produces nominally distinct types", () => {
     // UserId and OrderId are both `string & { __brand: ... }` but branded differently
-    const _checkDistinct: AssertEqual<UserId, OrderId> = false;
-    expect(_checkDistinct).toBe(false);
+    const _checkDistinct: NotEqual<UserId, OrderId> = true;
+    expect(_checkDistinct).toBe(true);
   });
 
   it("Brand wraps the base type", () => {

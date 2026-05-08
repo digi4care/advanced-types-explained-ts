@@ -102,6 +102,14 @@ describe("GlobalReducerEvent (extensible events)", () => {
     const _check: AssertEqual<Actual, Expected> = ok;
     void _check;
   });
+
+  it("type check: cart/REMOVE payload has productId", () => {
+    const _removePayload: AssertEqual<
+      GlobalEventPayload<"cart/REMOVE">,
+      { productId: string }
+    > = ok;
+    void _removePayload;
+  });
 });
 
 // ─── BaseRequest (module augmentation simulation) ───────────────────

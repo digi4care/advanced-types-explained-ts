@@ -190,6 +190,17 @@ describe("RequiredWithUndefined", () => {
     const val2: Result = { y: 42 };
     expect(val2.y).toBe(42);
   });
+
+  it("RequiredWithUndefined makes props accept undefined", () => {
+    type Input = { name: string; age: number; required: boolean };
+    type Expected = {
+      name: string | undefined;
+      age: number | undefined;
+      required: boolean | undefined;
+    };
+    const _check: AssertEqual<RequiredWithUndefined<Input>, Expected> = ok;
+    void _check;
+  });
 });
 
 // ─── buildConfig (uses RequiredWithUndefined) ───────────────────
