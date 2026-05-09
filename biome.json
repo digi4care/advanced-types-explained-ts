@@ -1,6 +1,6 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.4.14/schema.json",
-  "files": { "includes": ["**", "!.beads", "!.dolt"] },
+  "files": { "includes": ["**", "!.beads"] },
   "assist": { "actions": { "source": { "organizeImports": { "level": "on" } } } },
   "linter": {
     "enabled": true,

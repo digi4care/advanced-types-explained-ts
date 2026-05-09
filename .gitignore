@@ -6,7 +6,6 @@ dist/
 .env
 .vitest/
 
-# Beads / Dolt files (added by bd init)
-.dolt/
+# Beads files (added by br init)
 *.db
 .beads-credential-key
